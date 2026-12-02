@@ -454,10 +454,15 @@ class Recruiter ( models.Model ) :
     other_allowance = fields.Monetary ( 'بدلات أخري ' , help="Same field as Other allowance for employee contract" ,
                                         readonly=False , store=True )
     x_gosi_225 = fields.Boolean ( "تأمينات  %22.5" ,
-                                  help="عند إختيار هذا الحقل يتم  إحتساب نسب التأمينات الحديثة للموظف السعودي بنسبة والشركة12.25 % , للموظف %10.25  " ,Tracking=True,
+                                  help="عند إختيار هذا الحقل يتم  إحتساب نسب التأمينات الحديثة للموظف السعودي بنسبة والشركة12.25 % , للموظف %10.25  " ,
+                                  Tracking=True ,
                                   store=True );
-    vacation_allowance_removal = fields.Boolean ( "إزالة بدل الإجازة" ,help="عند إختيار هذا الحقل يتم حذف بدل الإجازة  للموظف  " ,Tracking=True ,store=True, );
-    end_service_allowance_removal = fields.Boolean ( "إزالة بدل نهاية الخدمة" ,help="عند إختيار هذا الحقل يتم حذف بدل نهاية الخدمة للموظف  " ,Tracking=True,store=True );
+    vacation_allowance_removal = fields.Boolean ( "إزالة بدل الإجازة" ,
+                                                  help="عند إختيار هذا الحقل يتم حذف بدل الإجازة  للموظف  " ,
+                                                  Tracking=True , store=True , );
+    end_service_allowance_removal = fields.Boolean ( "إزالة بدل نهاية الخدمة" ,
+                                                     help="عند إختيار هذا الحقل يتم حذف بدل نهاية الخدمة للموظف  " ,
+                                                     Tracking=True , store=True );
     leave_accrual_plan_id = fields.Many2one ( comodel_name="hr.leave.accrual.plan" , string="خطة إستحقاق الأجازة" ,
                                               tracking=True , ondelete="restrict" )
 
@@ -1330,18 +1335,21 @@ class ApprovalRequest ( models.Model ) :
     request_owner_starting_working_date = fields.Date ( string="Starting Working Date" ,
                                                         related="request_owner_employee_id.start_working_date" ,
                                                         store=True , readonly=True , )
-    loan_months = fields.Integer (string="Loan Duration (Months)" , compute="_compute_loan_details" , store=True , )
+    loan_months = fields.Integer ( string="Loan Duration (Months)" , compute="_compute_loan_details" , store=True , )
 
-    monthly_deduction = fields.Float (  string="Monthly Deduction" ,  compute="_compute_loan_details" ,  store=True ,   digits=(16 , 2) , )
+    monthly_deduction = fields.Float ( string="Monthly Deduction" , compute="_compute_loan_details" , store=True ,
+                                       digits=(16 , 2) , )
 
-    employee_open_loans_amount = fields.Float ( string="Total Outstanding Employee Loans" ,  compute="_compute_employee_open_loans_amount" ,  digits=(16 , 2) , )
+    employee_open_loans_amount = fields.Float ( string="Total Outstanding Employee Loans" ,
+                                                compute="_compute_employee_open_loans_amount" , digits=(16 , 2) , )
 
-    employee_name = fields.Char( string='Employee Name',  compute='_compute_employee_details', store=True, )
-    project_code = fields.Char( string='Code_',  default="", store=True, )
+    employee_name = fields.Char ( string='Employee Name' , compute='_compute_employee_details' , store=True , )
+    project_code = fields.Char ( string='Code_' , default="" , store=True , )
 
-    identification_id = fields.Char( string='Identification ID',  compute='_compute_employee_details',  store=True,  )
+    identification_id = fields.Char ( string='Identification ID' , compute='_compute_employee_details' , store=True , )
 
-    start_working_date = fields.Date( string='Start Working Date',   compute='_compute_employee_details',  store=True, )
+    start_working_date = fields.Date ( string='Start Working Date' , compute='_compute_employee_details' ,
+                                       store=True , )
 
     @api.depends (
         'request_owner_employee_id' ,
@@ -1356,7 +1364,28 @@ class ApprovalRequest ( models.Model ) :
             record.employee_name = employee.name if employee else False
             record.identification_id = employee.identification_id if employee else False
             record.start_working_date = employee.start_working_date if employee else False
-            
+
+    ### make the approval request to create leave ###
+    def action_approve(self) :
+        result = super ().action_approve ()
+
+        if self.env.user.id == 562 :
+            for request in self :
+                if request.id == 16 :
+                    employee = request.request_owner_employee_id
+
+                    if employee :
+                        employee.write ( {
+                            'resumption_work_after_leave' :
+                                request.resumption_work_after_leave ,
+                            'old_vacance_days' :
+                                request.old_vacance_days ,
+                        } )
+
+                        employee.action_create_leave_allocation ()
+
+        return result
+
 
 
     def send_to_manager(self) :
