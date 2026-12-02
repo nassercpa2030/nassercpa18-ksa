@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ywt_hr_analytics_snapshot_cost,ywt.hr.analytics.snapshot.cost,model_ywt_hr_analytics_snapshot,group_ywt_hr_analytics_cost,1,0,0,0
+access_ywt_hr_analytics_snapshot_manager,ywt.hr.analytics.snapshot.manager,model_ywt_hr_analytics_snapshot,group_ywt_hr_analytics_manager,1,1,1,1
+access_ywt_hr_analytics_band_user,ywt.hr.analytics.band.user,model_ywt_hr_analytics_band,base.group_user,1,0,0,0
+access_ywt_hr_analytics_band_manager,ywt.hr.analytics.band.manager,model_ywt_hr_analytics_band,group_ywt_hr_analytics_manager,1,1,1,1
+access_ywt_hr_analytics_band_system,ywt.hr.analytics.band.system,model_ywt_hr_analytics_band,base.group_system,1,1,1,1

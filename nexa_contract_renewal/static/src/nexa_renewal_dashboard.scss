@@ -1,0 +1,685 @@
+// Nexa Contract Renewal dashboard
+$nex-rn-surface: #FFFFFF;
+$nex-rn-page: #F4F6F9;
+$nex-rn-border: #E3E7EE;
+$nex-rn-soft: #F6F8FA;
+$nex-rn-ink: #1F2430;
+$nex-rn-ink-2: #545D6E;
+$nex-rn-ink-3: #7A8394;
+$nex-rn-accent: #1F5FBF;
+$nex-rn-warn: #B45309;
+$nex-rn-danger: #B42318;
+$nex-rn-ok: #12805C;
+
+.o_nex_rn {
+    height: 100%;
+    overflow: auto;
+    background: $nex-rn-page;
+    color: $nex-rn-ink;
+}
+
+.o_nex_rn_wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+}
+
+// ── Header ──────────────────────────────────────────────────────────────
+.o_nex_rn_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+    }
+}
+
+.o_nex_rn_subtitle {
+    display: block;
+    margin-top: 4px;
+    color: $nex-rn-ink-3;
+}
+
+.o_nex_rn_actions {
+    display: flex;
+    gap: 8px;
+
+    .btn-light {
+        background: $nex-rn-surface;
+        border: 1px solid $nex-rn-border;
+    }
+}
+
+// ── KPI tiles ───────────────────────────────────────────────────────────
+.o_nex_rn_tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+
+    @media (max-width: 900px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.o_nex_rn_tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid $nex-rn-border;
+    border-radius: 14px;
+    background: $nex-rn-surface;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        border-color: darken($nex-rn-border, 12%);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $nex-rn-accent;
+        outline-offset: 2px;
+    }
+
+    &.o_nex_rn_tile_on {
+        border-color: $nex-rn-accent;
+        box-shadow: 0 0 0 1px $nex-rn-accent;
+    }
+}
+
+.o_nex_rn_tile_icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.o_nex_rn_tone_ink { background: rgba($nex-rn-ink, .07); color: $nex-rn-ink; }
+.o_nex_rn_tone_danger { background: rgba($nex-rn-danger, .10); color: $nex-rn-danger; }
+.o_nex_rn_tone_warn { background: rgba($nex-rn-warn, .12); color: $nex-rn-warn; }
+.o_nex_rn_tone_accent { background: rgba($nex-rn-accent, .10); color: $nex-rn-accent; }
+
+.o_nex_rn_tile_body {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+
+    b {
+        font-size: 26px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+    }
+
+    span {
+        color: $nex-rn-ink-3;
+        font-size: 13px;
+    }
+}
+
+// ── Toolbar ─────────────────────────────────────────────────────────────
+.o_nex_rn_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.o_nex_rn_search {
+    position: relative;
+    flex: 1 1 320px;
+
+    .fa-search {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        color: $nex-rn-ink-3;
+    }
+
+    .form-control {
+        padding-left: 34px;
+        border-radius: 99px;
+        border-color: $nex-rn-border;
+        background: $nex-rn-surface;
+    }
+}
+
+.o_nex_rn_dept {
+    flex: 0 1 240px;
+    border-radius: 99px;
+    border-color: $nex-rn-border;
+}
+
+.o_nex_rn_count {
+    color: $nex-rn-ink-3;
+    font-variant-numeric: tabular-nums;
+}
+
+// ── Cards ───────────────────────────────────────────────────────────────
+.o_nex_rn_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 14px;
+
+    @media (max-width: 560px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.o_nex_rn_card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid $nex-rn-border;
+    border-radius: 16px;
+    background: $nex-rn-surface;
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        border-color: darken($nex-rn-border, 10%);
+    }
+
+    &.o_nex_rn_card_raised {
+        z-index: 20;
+        border-color: $nex-rn-accent;
+        box-shadow: 0 0 0 1px $nex-rn-accent;
+    }
+}
+
+.o_nex_rn_head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.o_nex_rn_avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #E2E8F0;
+}
+
+.o_nex_rn_who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    b,
+    span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    b {
+        font-size: 15px;
+    }
+
+    span {
+        font-size: 12.5px;
+        color: $nex-rn-ink-3;
+    }
+}
+
+.o_nex_rn_due {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+
+    small {
+        font-size: 11.5px;
+        color: $nex-rn-ink-3;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_nex_rn_days {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    &.o_nex_rn_days_danger { background: rgba($nex-rn-danger, .10); color: $nex-rn-danger; }
+    &.o_nex_rn_days_warn { background: rgba($nex-rn-warn, .12); color: $nex-rn-warn; }
+}
+
+// ── Steps ───────────────────────────────────────────────────────────────
+.o_nex_rn_steps {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: $nex-rn-soft;
+
+    &.o_nex_rn_steps_off {
+        opacity: .5;
+        filter: grayscale(1);
+    }
+}
+
+.o_nex_rn_step {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $nex-rn-ink-3;
+    white-space: nowrap;
+}
+
+.o_nex_rn_step_dot {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid #CBD2DC;
+    border-radius: 50%;
+    background: $nex-rn-surface;
+    font-size: 11px;
+    font-weight: 700;
+
+    .fa-check {
+        font-size: 10px;
+    }
+}
+
+.o_nex_rn_step_done {
+    color: $nex-rn-ink;
+
+    .o_nex_rn_step_dot {
+        border-color: $nex-rn-ok;
+        background: $nex-rn-ok;
+        color: #FFFFFF;
+    }
+}
+
+.o_nex_rn_step_next {
+    color: $nex-rn-accent;
+
+    .o_nex_rn_step_dot {
+        border-color: $nex-rn-accent;
+        color: $nex-rn-accent;
+        box-shadow: 0 0 0 3px rgba($nex-rn-accent, .15);
+    }
+}
+
+.o_nex_rn_line {
+    flex: 1;
+    min-width: 12px;
+    height: 2px;
+    margin: 0 8px;
+    border-radius: 2px;
+    background: #DDE2EA;
+
+    &.o_nex_rn_line_done {
+        background: $nex-rn-ok;
+    }
+}
+
+// ── Chips ───────────────────────────────────────────────────────────────
+.o_nex_rn_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.o_nex_rn_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid $nex-rn-border;
+    border-radius: 99px;
+    font-size: 11.5px;
+    color: $nex-rn-ink-3;
+
+    b {
+        color: $nex-rn-ink;
+        font-weight: 600;
+    }
+}
+
+// ── Footer ──────────────────────────────────────────────────────────────
+.o_nex_rn_foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px dashed $nex-rn-border;
+}
+
+.o_nex_rn_link {
+    flex: 1 1 150px;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12.5px;
+    color: $nex-rn-ink-2;
+    text-align: left;
+
+    span {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_nex_rn_link_ext {
+        font-size: 10.5px;
+        opacity: 0;
+        transition: opacity .15s ease;
+    }
+
+    &:hover {
+        color: $nex-rn-accent;
+
+        .o_nex_rn_link_ext {
+            opacity: 1;
+        }
+    }
+}
+
+.o_nex_rn_menu_wrap {
+    position: relative;
+    flex: none;
+}
+
+.o_nex_rn_pill_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 200px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid $nex-rn-border;
+    border-radius: 99px;
+    background: $nex-rn-surface;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $nex-rn-ink-2;
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    &:hover:not(:disabled) {
+        border-color: darken($nex-rn-border, 15%);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $nex-rn-accent;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+
+    .o_nex_rn_caret {
+        font-size: 14px;
+        transition: transform .15s ease;
+    }
+
+    &.o_nex_rn_is_set {
+        border-color: rgba($nex-rn-ok, .35);
+        background: rgba($nex-rn-ok, .08);
+        color: $nex-rn-ok;
+    }
+
+    &.o_nex_rn_is_danger {
+        border-color: rgba($nex-rn-danger, .3);
+        background: rgba($nex-rn-danger, .07);
+        color: $nex-rn-danger;
+    }
+
+    &.o_nex_rn_is_open {
+        box-shadow: 0 0 0 3px rgba($nex-rn-accent, .15);
+
+        .o_nex_rn_caret {
+            transform: rotate(180deg);
+        }
+    }
+}
+
+.o_nex_rn_pic_btn {
+    padding-left: 6px;
+    border-style: dashed;
+    color: $nex-rn-ink-3;
+
+    .fa-user-plus {
+        margin-left: 6px;
+    }
+
+    &.o_nex_rn_is_filled {
+        border-style: solid;
+        color: $nex-rn-ink;
+    }
+}
+
+.o_nex_rn_mini_avatar {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #E2E8F0;
+}
+
+.o_nex_rn_ellipsis {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// ── Menus ───────────────────────────────────────────────────────────────
+.o_nex_rn_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+}
+
+.o_nex_rn_menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    width: 250px;
+    padding: 6px;
+    border: 1px solid $nex-rn-border;
+    border-radius: 14px;
+    background: $nex-rn-surface;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .14);
+
+    &.o_nex_rn_pic_menu {
+        width: 280px;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+}
+
+.o_nex_rn_menu_title {
+    padding: 6px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: $nex-rn-ink-3;
+}
+
+.o_nex_rn_menu_sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: $nex-rn-border;
+}
+
+.o_nex_rn_menu_empty {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: $nex-rn-ink-3;
+}
+
+.o_nex_rn_opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: $nex-rn-ink-2;
+    text-align: left;
+
+    &:disabled {
+        cursor: default;
+    }
+}
+
+.o_nex_rn_opt_num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #F1F3F6;
+    font-size: 11px;
+    font-weight: 700;
+    color: $nex-rn-ink-3;
+}
+
+.o_nex_rn_opt_label {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+
+    small {
+        font-size: 11px;
+        font-weight: 500;
+        color: $nex-rn-ink-3;
+    }
+}
+
+.o_nex_rn_opt_tag {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba($nex-rn-accent, .1);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: $nex-rn-accent;
+}
+
+.o_nex_rn_opt_done {
+    color: $nex-rn-ink-3;
+
+    .o_nex_rn_opt_num {
+        background: rgba($nex-rn-ok, .12);
+        color: $nex-rn-ok;
+    }
+}
+
+.o_nex_rn_opt_locked {
+    color: #A3AAB6;
+}
+
+.o_nex_rn_opt_next {
+    color: $nex-rn-ink;
+    cursor: pointer;
+
+    .o_nex_rn_opt_num {
+        background: $nex-rn-accent;
+        color: #FFFFFF;
+    }
+
+    &:hover {
+        background: rgba($nex-rn-accent, .07);
+    }
+}
+
+.o_nex_rn_opt_pic {
+    color: $nex-rn-ink;
+    cursor: pointer;
+
+    .o_nex_rn_mini_avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    &:hover {
+        background: rgba($nex-rn-accent, .07);
+    }
+
+    &.o_nex_rn_opt_current {
+        background: rgba($nex-rn-accent, .08);
+
+        .fa-check {
+            color: $nex-rn-accent;
+        }
+    }
+}
+
+.o_nex_rn_opt_danger {
+    color: $nex-rn-danger;
+    cursor: pointer;
+
+    .o_nex_rn_opt_num {
+        background: rgba($nex-rn-danger, .1);
+        color: $nex-rn-danger;
+    }
+
+    &:hover {
+        background: rgba($nex-rn-danger, .06);
+    }
+}
+
+// ── Empty state ─────────────────────────────────────────────────────────
+.o_nex_rn_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 56px 16px;
+    border: 1px dashed $nex-rn-border;
+    border-radius: 16px;
+    background: $nex-rn-surface;
+    color: $nex-rn-ink-3;
+    text-align: center;
+
+    .fa {
+        font-size: 32px;
+        color: $nex-rn-ok;
+    }
+}

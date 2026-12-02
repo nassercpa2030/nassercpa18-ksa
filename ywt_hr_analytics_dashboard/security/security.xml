@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HR Analytics Category -->
+    <record id="module_category_ywt_hr_analytics" model="ir.module.category">
+        <field name="name">HR Analytics</field>
+        <field name="description">Access to the HR Analytics Dashboard. Viewers see workforce metrics, Cost Analysts
+            also see headcount cost, Administrators configure the application.
+        </field>
+        <field name="sequence">30</field>
+    </record>
+
+    <!-- Viewer: workforce metrics without cost -->
+    <record id="group_ywt_hr_analytics_user" model="res.groups">
+        <field name="name">Viewer</field>
+        <field name="category_id" ref="module_category_ywt_hr_analytics"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Headcount, attrition, time off and distribution analytics. Cost figures are hidden.</field>
+    </record>
+
+    <!-- Cost Analyst: adds contract wage based cost figures -->
+    <record id="group_ywt_hr_analytics_cost" model="res.groups">
+        <field name="name">Cost Analyst</field>
+        <field name="category_id" ref="module_category_ywt_hr_analytics"/>
+        <field name="implied_ids" eval="[(4, ref('group_ywt_hr_analytics_user'))]"/>
+        <field name="comment">Viewer rights plus headcount cost by department, job and month.</field>
+    </record>
+
+    <!-- Administrator: settings and snapshots -->
+    <record id="group_ywt_hr_analytics_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_ywt_hr_analytics"/>
+        <field name="implied_ids" eval="[(4, ref('group_ywt_hr_analytics_cost'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Full access including configuration and snapshot history.</field>
+    </record>
+
+    <!-- HR Officers can open the (cost free) dashboard -->
+    <record id="hr.group_hr_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ywt_hr_analytics_user'))]"/>
+    </record>
+
+    <!-- Multi-company rule on snapshots -->
+    <record id="ywt_hr_analytics_snapshot_company_rule" model="ir.rule">
+        <field name="name">HR Analytics Snapshot: multi-company</field>
+        <field name="model_id" ref="model_ywt_hr_analytics_snapshot"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

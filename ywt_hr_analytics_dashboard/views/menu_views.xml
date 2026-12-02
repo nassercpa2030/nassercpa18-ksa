@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="menu_ywt_hr_analytics_root"
+              name="HR Analytics"
+              web_icon="ywt_hr_analytics_dashboard,static/description/icon.png"
+              groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_user"
+              sequence="76"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_ywt_hr_analytics_dashboard"
+              name="Dashboard"
+              parent="menu_ywt_hr_analytics_root"
+              action="action_ywt_hr_analytics_dashboard"
+              sequence="10"/>
+
+    <!-- Reporting -->
+    <menuitem id="menu_ywt_hr_analytics_reporting"
+              name="Reporting"
+              parent="menu_ywt_hr_analytics_root"
+              groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_cost"
+              sequence="20"/>
+
+    <menuitem id="menu_ywt_hr_analytics_snapshot"
+              name="Headcount History"
+              parent="menu_ywt_hr_analytics_reporting"
+              action="action_ywt_hr_analytics_snapshot"
+              sequence="10"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_ywt_hr_analytics_config"
+              name="Configuration"
+              parent="menu_ywt_hr_analytics_root"
+              groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_ywt_hr_analytics_settings"
+              name="Settings"
+              parent="menu_ywt_hr_analytics_config"
+              action="action_ywt_hr_analytics_settings"
+              groups="base.group_system"
+              sequence="10"/>
+
+    <menuitem id="menu_ywt_hr_analytics_departure_reasons"
+              name="Departure Reasons"
+              parent="menu_ywt_hr_analytics_config"
+              action="hr.hr_departure_reason_action"
+              groups="hr.group_hr_manager"
+              sequence="20"/>
+
+    <!-- Shortcut from Employees > Reporting -->
+    <menuitem id="menu_ywt_hr_analytics_employee_reporting"
+              name="HR Analytics"
+              parent="hr.hr_menu_hr_reports"
+              action="action_ywt_hr_analytics_dashboard"
+              groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_user"
+              sequence="1"/>
+</odoo>

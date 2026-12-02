@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nexa_contract_renewal_view_list" model="ir.ui.view">
+        <field name="name">nex.contract.renewal.list</field>
+        <field name="model">nex.contract.renewal</field>
+        <field name="arch" type="xml">
+            <list string="Contract Renewals" create="0" default_order="date_end desc, id desc">
+                <header>
+                    <button name="action_nex_export_xlsx" type="object" string="Export Excel"
+                        icon="fa-file-excel-o" display="always"/>
+                </header>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="hide"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="date_end"/>
+                <field name="stage" widget="badge"
+                    decoration-success="stage == 'renewed'"
+                    decoration-danger="stage == 'not_renewed'"
+                    decoration-info="stage in ('appraisal', 'meeting')"/>
+                <field name="pic_id" widget="many2one_avatar_employee" optional="show"/>
+                <field name="notified_date" optional="hide"/>
+                <field name="appraisal_sent_date" optional="hide"/>
+                <field name="appraisal_returned_date" optional="hide"/>
+                <field name="meeting_date" optional="show"/>
+                <field name="appraisal_timing" widget="badge" optional="hide"
+                    decoration-success="appraisal_timing == 'on_time'"
+                    decoration-warning="appraisal_timing == 'late'"/>
+                <field name="decision_date" optional="show"/>
+                <field name="new_date_end" optional="show"/>
+                <field name="duration_months" optional="hide"/>
+                <field name="renewal_timing" widget="badge" optional="show"
+                    decoration-success="renewal_timing == 'on_time'"
+                    decoration-warning="renewal_timing == 'late'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nexa_contract_renewal_view_form" model="ir.ui.view">
+        <field name="name">nex.contract.renewal.form</field>
+        <field name="model">nex.contract.renewal</field>
+        <field name="arch" type="xml">
+            <form string="Contract Renewal" create="0">
+                <header>
+                    <field name="is_current" invisible="1"/>
+                    <button name="action_nex_next_step" type="object" string="Next Step"
+                        class="btn-primary" invisible="not is_current"/>
+                    <button name="action_nex_not_renewed" type="object" string="Not Renewed"
+                        invisible="not is_current"/>
+                    <field name="stage" widget="statusbar"
+                        statusbar_visible="new,appraisal,meeting,renewed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="employee_id"/>
+                        <h1><field name="employee_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contract">
+                            <field name="contract_id"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="contract_date_start"/>
+                            <field name="date_end"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="pic_id" options="{'no_create': True}"/>
+                            <field name="notified_date"/>
+                            <field name="days_left" invisible="not is_current"/>
+                        </group>
+                        <group string="Appraisal">
+                            <field name="appraisal_sent_date"/>
+                            <field name="appraisal_returned_date"/>
+                            <field name="meeting_date"/>
+                            <field name="meeting_pic_id" options="{'no_create': True}"/>
+                            <field name="appraisal_timing"/>
+                        </group>
+                        <group string="Decision">
+                            <field name="decision_date"/>
+                            <field name="new_date_end" invisible="stage != 'renewed'"/>
+                            <field name="duration_months" invisible="stage != 'renewed'"/>
+                            <field name="renewal_timing" invisible="stage != 'renewed'"/>
+                            <field name="departure_date" invisible="not departure_date"/>
+                            <field name="departure_reason_id" invisible="not departure_reason_id"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1" colspan="2"
+                            placeholder="Reason of the decision, action plan, follow-up..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="nexa_contract_renewal_view_search" model="ir.ui.view">
+        <field name="name">nex.contract.renewal.search</field>
+        <field name="model">nex.contract.renewal</field>
+        <field name="arch" type="xml">
+            <search string="Contract Renewals">
+                <field name="employee_id"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="pic_id"/>
+                <field name="contract_id"/>
+                <filter string="In Progress" name="in_progress"
+                    domain="[('stage', 'not in', ('renewed', 'not_renewed'))]"/>
+                <filter string="Renewed" name="renewed" domain="[('stage', '=', 'renewed')]"/>
+                <filter string="Not Renewed" name="not_renewed" domain="[('stage', '=', 'not_renewed')]"/>
+                <separator/>
+                <filter string="Renewed Late" name="late" domain="[('renewal_timing', '=', 'late')]"/>
+                <separator/>
+                <filter string="Contract End Date" name="filter_date_end" date="date_end"/>
+                <group expand="0" string="Group By">
+                    <filter string="End Month" name="group_month" context="{'group_by': 'date_end:month'}"/>
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Person in Charge" name="group_pic" context="{'group_by': 'pic_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="nexa_contract_renewal_view_pivot" model="ir.ui.view">
+        <field name="name">nex.contract.renewal.pivot</field>
+        <field name="model">nex.contract.renewal</field>
+        <field name="arch" type="xml">
+            <pivot string="Contract Renewals" sample="1">
+                <field name="date_end" interval="month" type="row"/>
+                <field name="stage" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="nexa_action_contract_renewal" model="ir.actions.act_window">
+        <field name="name">Renewal History</field>
+        <field name="res_model">nex.contract.renewal</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="nexa_contract_renewal_view_search"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No contract renewal yet</p>
+            <p>A renewal starts when a running contract enters the notice period: the reminder,
+                the person in charge or the first step creates it.</p>
+        </field>
+    </record>
+
+    <record id="nexa_action_renewal_dashboard" model="ir.actions.client">
+        <field name="name">Contract Renewals</field>
+        <field name="tag">nexa_contract_renewal.dashboard</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nexa_contract_renewal.Dashboard">
+        <div class="o_action o_nex_rn">
+            <div class="o_nex_rn_wrap">
+
+                <div class="o_nex_rn_header">
+                    <div class="o_nex_rn_titles">
+                        <h2>Contracts ending soon</h2>
+                        <span t-if="state.visible" class="o_nex_rn_subtitle" t-esc="subtitle"/>
+                    </div>
+                    <div t-if="state.visible" class="o_nex_rn_actions">
+                        <button class="btn btn-light" t-on-click="() => this.load()" title="Refresh">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                        <button class="btn btn-light" t-on-click="openHistory">
+                            <i class="fa fa-history me-1"/>Renewal History
+                        </button>
+                        <button class="btn btn-primary" t-on-click="exportXlsx">
+                            <i class="fa fa-file-excel-o me-1"/>Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div t-if="state.loaded and !state.visible" class="o_nex_rn_empty">
+                    <i class="fa fa-lock"/>
+                    <span>Only contract administrators can follow contract renewals.</span>
+                </div>
+
+                <t t-if="state.loaded and state.visible">
+                    <div class="o_nex_rn_tiles">
+                        <button t-att-class="tileClass('all')" t-on-click="() => this.setFilter('all')">
+                            <span class="o_nex_rn_tile_icon o_nex_rn_tone_ink"><i class="fa fa-file-text-o"/></span>
+                            <span class="o_nex_rn_tile_body">
+                                <b t-esc="counts.all"/>
+                                <span>Ending soon</span>
+                            </span>
+                        </button>
+                        <button t-att-class="tileClass('urgent')" t-on-click="() => this.setFilter('urgent')">
+                            <span class="o_nex_rn_tile_icon o_nex_rn_tone_danger"><i class="fa fa-hourglass-end"/></span>
+                            <span class="o_nex_rn_tile_body">
+                                <b t-esc="counts.urgent"/>
+                                <span>Within 14 days</span>
+                            </span>
+                        </button>
+                        <button t-att-class="tileClass('new')" t-on-click="() => this.setFilter('new')">
+                            <span class="o_nex_rn_tile_icon o_nex_rn_tone_warn"><i class="fa fa-flag-o"/></span>
+                            <span class="o_nex_rn_tile_body">
+                                <b t-esc="counts.new"/>
+                                <span>Not started</span>
+                            </span>
+                        </button>
+                        <button t-att-class="tileClass('progress')" t-on-click="() => this.setFilter('progress')">
+                            <span class="o_nex_rn_tile_icon o_nex_rn_tone_accent"><i class="fa fa-tasks"/></span>
+                            <span class="o_nex_rn_tile_body">
+                                <b t-esc="counts.progress"/>
+                                <span>In progress</span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="o_nex_rn_toolbar">
+                        <div class="o_nex_rn_search">
+                            <i class="fa fa-search"/>
+                            <input type="search" class="form-control" placeholder="Search an employee, a department, a contract..."
+                                   t-att-value="state.search" t-on-input="onSearch"/>
+                        </div>
+                        <select class="form-select o_nex_rn_dept" t-on-change="onDepartment">
+                            <option value="0" t-att-selected="!state.department">All departments</option>
+                            <t t-foreach="state.departments" t-as="dept" t-key="dept.id">
+                                <option t-att-value="dept.id" t-att-selected="state.department === dept.id" t-esc="dept.name"/>
+                            </t>
+                        </select>
+                        <span class="o_nex_rn_count"><t t-esc="visibleRows.length"/> / <t t-esc="state.rows.length"/></span>
+                    </div>
+
+                    <div t-if="state.stageMenu or state.picMenu" class="o_nex_rn_overlay" t-on-click="closeMenus"/>
+
+                    <div class="o_nex_rn_grid">
+                        <t t-foreach="visibleRows" t-as="row" t-key="row.contract_id">
+                            <div t-att-class="cardClass(row)">
+
+                                <div class="o_nex_rn_head">
+                                    <img class="o_nex_rn_avatar" t-att-src="avatar(row.employee_id)"
+                                         t-att-alt="row.name" loading="lazy" t-on-error="onAvatarError"/>
+                                    <div class="o_nex_rn_who">
+                                        <b t-esc="row.name"/>
+                                        <span t-esc="subline(row)"/>
+                                    </div>
+                                    <div class="o_nex_rn_due">
+                                        <span t-att-class="daysClass(row)" t-esc="daysLabel(row)"/>
+                                        <small>Ends <t t-esc="dateLabel(row.date_end)"/></small>
+                                    </div>
+                                </div>
+
+                                <div t-att-class="'o_nex_rn_steps' + (row.stage === 'not_renewed' ? ' o_nex_rn_steps_off' : '')">
+                                    <t t-foreach="row.steps" t-as="step" t-key="step.key">
+                                        <div t-if="step_index" t-att-class="'o_nex_rn_line' + (step.status === 'done' ? ' o_nex_rn_line_done' : '')"/>
+                                        <div t-att-class="'o_nex_rn_step o_nex_rn_step_' + step.status">
+                                            <span class="o_nex_rn_step_dot">
+                                                <i t-if="step.status === 'done'" class="fa fa-check"/>
+                                                <t t-else="" t-esc="step_index + 1"/>
+                                            </span>
+                                            <span class="o_nex_rn_step_label" t-esc="step.label"/>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <div t-if="row.chips.length" class="o_nex_rn_chips">
+                                    <t t-foreach="row.chips" t-as="chip" t-key="chip_index">
+                                        <span class="o_nex_rn_chip">
+                                            <i t-att-class="'fa ' + chip.icon"/>
+                                            <span t-esc="chip.label"/>
+                                            <b t-if="chip.date" t-esc="dateLabel(chip.date)"/>
+                                            <b t-else="" t-esc="chip.text"/>
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <div class="o_nex_rn_foot">
+                                    <button class="o_nex_rn_link" t-on-click="() => this.openContract(row)" title="Open the contract">
+                                        <i class="fa fa-file-text-o"/>
+                                        <span t-esc="row.contract_name"/>
+                                        <i class="fa fa-external-link o_nex_rn_link_ext"/>
+                                    </button>
+
+                                    <div class="o_nex_rn_menu_wrap">
+                                        <button t-att-class="picButtonClass(row)" t-on-click="() => this.togglePicMenu(row)"
+                                                title="Person in charge of this renewal">
+                                            <img t-if="row.pic_id" class="o_nex_rn_mini_avatar" t-att-src="avatar(row.pic_id)"
+                                                 t-att-alt="row.pic_name" t-on-error="onAvatarError"/>
+                                            <i t-else="" class="fa fa-user-plus"/>
+                                            <span t-if="row.pic_id" class="o_nex_rn_ellipsis" t-esc="row.pic_name"/>
+                                            <span t-else="">Assign</span>
+                                            <i class="fa fa-angle-down o_nex_rn_caret"/>
+                                        </button>
+                                        <div t-if="state.picMenu === row.contract_id" class="o_nex_rn_menu o_nex_rn_pic_menu">
+                                            <div class="o_nex_rn_menu_title">Person in charge</div>
+                                            <t t-foreach="state.picOptions" t-as="pic" t-key="pic.id">
+                                                <button t-att-class="'o_nex_rn_opt o_nex_rn_opt_pic' + (row.pic_id === pic.id ? ' o_nex_rn_opt_current' : '')"
+                                                        t-on-click="() => this.pickPic(row, pic.id)">
+                                                    <img class="o_nex_rn_mini_avatar" t-att-src="avatar(pic.id)" t-att-alt="pic.name"
+                                                         loading="lazy" t-on-error="onAvatarError"/>
+                                                    <span class="o_nex_rn_opt_label">
+                                                        <span class="o_nex_rn_ellipsis" t-esc="pic.name"/>
+                                                        <small t-if="pic.job" t-esc="pic.job"/>
+                                                    </span>
+                                                    <i t-if="row.pic_id === pic.id" class="fa fa-check"/>
+                                                </button>
+                                            </t>
+                                            <div t-if="!state.picOptions.length" class="o_nex_rn_menu_empty">
+                                                Nobody to choose yet: set the persons in charge in Settings, Employees, Contract Renewal.
+                                            </div>
+                                            <t t-if="row.pic_id">
+                                                <div class="o_nex_rn_menu_sep"/>
+                                                <button class="o_nex_rn_opt o_nex_rn_opt_danger" t-on-click="() => this.pickPic(row, 0)">
+                                                    <span class="o_nex_rn_opt_num"><i class="fa fa-times"/></span>
+                                                    <span class="o_nex_rn_opt_label">Remove</span>
+                                                </button>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <div class="o_nex_rn_menu_wrap">
+                                        <button t-att-class="stageButtonClass(row)" t-att-disabled="!row.allowed_stages.length"
+                                                t-on-click="() => this.toggleStageMenu(row)">
+                                            <i t-if="row.stage === 'not_renewed'" class="fa fa-sign-out"/>
+                                            <i t-elif="row.stage !== 'new'" class="fa fa-check-circle"/>
+                                            <i t-else="" class="fa fa-flag-o"/>
+                                            <span t-esc="stageLabel(row.stage)"/>
+                                            <i t-if="row.allowed_stages.length" class="fa fa-angle-down o_nex_rn_caret"/>
+                                        </button>
+                                        <div t-if="state.stageMenu === row.contract_id" class="o_nex_rn_menu">
+                                            <div class="o_nex_rn_menu_title">Renewal steps</div>
+                                            <t t-foreach="menuItems(row)" t-as="item" t-key="item.key">
+                                                <button t-att-class="'o_nex_rn_opt o_nex_rn_opt_' + item.status"
+                                                        t-att-disabled="item.status !== 'next'"
+                                                        t-on-click="() => this.pickStage(row, item.key)">
+                                                    <span class="o_nex_rn_opt_num">
+                                                        <i t-if="item.status === 'done'" class="fa fa-check"/>
+                                                        <i t-elif="item.status === 'locked'" class="fa fa-lock"/>
+                                                        <t t-else="" t-esc="item.num"/>
+                                                    </span>
+                                                    <span class="o_nex_rn_opt_label" t-esc="item.label"/>
+                                                    <span t-if="item.status === 'next'" class="o_nex_rn_opt_tag">Next</span>
+                                                </button>
+                                            </t>
+                                            <div class="o_nex_rn_menu_sep"/>
+                                            <button class="o_nex_rn_opt o_nex_rn_opt_danger"
+                                                    t-on-click="() => this.pickStage(row, 'not_renewed')">
+                                                <span class="o_nex_rn_opt_num"><i class="fa fa-sign-out"/></span>
+                                                <span class="o_nex_rn_opt_label">Not renewed</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div t-if="!visibleRows.length" class="o_nex_rn_empty">
+                        <i class="fa fa-check-circle-o"/>
+                        <span t-if="state.rows.length">No contract matches these filters.</span>
+                        <span t-else="">No running contract ends in the next <t t-esc="state.weeks"/> weeks.</span>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

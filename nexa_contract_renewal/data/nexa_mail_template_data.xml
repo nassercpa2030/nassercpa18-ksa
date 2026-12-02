@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="nexa_mail_template_renewal_reminder" model="mail.template">
+            <field name="name">Contract Renewal: Reminder</field>
+            <field name="model_id" ref="model_nex_contract_renewal"/>
+            <field name="subject">Contract renewal: {{ object.employee_id.name }} - ends on {{ format_date(object.date_end) }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted or '') }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="email_to">{{ object._nex_reminder_emails() }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="description">Sent to HR when a running contract enters the renewal notice period</field>
+            <field name="body_html" type="html">
+<div style="margin:0;padding:0;background:#f4f5f7;">
+  <div style="max-width:600px;margin:0 auto;padding:16px;font-family:Arial,Helvetica,sans-serif;color:#374151;">
+    <div style="background:#1f3864;color:#ffffff;padding:16px 20px;border-radius:12px 12px 0 0;">
+      <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;">Contract renewal reminder</div>
+      <div style="font-size:20px;font-weight:bold;"><t t-out="object.employee_id.name or ''"/></div>
+    </div>
+    <div style="background:#ffffff;padding:20px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+      <p style="margin:0 0 12px;">Hello,</p>
+      <p style="margin:0 0 16px;">
+        The contract below ends in <b><t t-out="object.days_left"/> days</b>.
+        Please decide whether it is renewed.
+      </p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <tr>
+          <td style="padding:6px 0;color:#6b7280;width:160px;">Employee</td>
+          <td style="padding:6px 0;"><t t-out="object.employee_id.name or ''"/></td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;color:#6b7280;">Contract</td>
+          <td style="padding:6px 0;"><t t-out="object.contract_id.name or ''"/></td>
+        </tr>
+        <tr t-if="object.job_id">
+          <td style="padding:6px 0;color:#6b7280;">Job Position</td>
+          <td style="padding:6px 0;"><t t-out="object.job_id.name or ''"/></td>
+        </tr>
+        <tr t-if="object.department_id">
+          <td style="padding:6px 0;color:#6b7280;">Department</td>
+          <td style="padding:6px 0;"><t t-out="object.department_id.name or ''"/></td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;color:#6b7280;">Company</td>
+          <td style="padding:6px 0;"><t t-out="object.company_id.name or ''"/></td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;color:#6b7280;">Contract period</td>
+          <td style="padding:6px 0;">
+            <t t-out="format_date(object.contract_date_start)"/> - <b><t t-out="format_date(object.date_end)"/></b>
+          </td>
+        </tr>
+      </table>
+      <div style="margin:20px 0 0;">
+        <a t-att-href="object._nex_record_url()"
+           style="background:#1f3864;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-size:14px;display:inline-block;">
+          Open the renewal
+        </a>
+      </div>
+      <p style="margin:16px 0 0;color:#9ca3af;font-size:12px;border-top:1px solid #f0f1f3;padding-top:12px;">
+        Automatic email from <t t-out="object.company_id.name or ''"/>. Change the recipients in
+        Settings, Employees, Contract Renewal.
+      </p>
+    </div>
+  </div>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

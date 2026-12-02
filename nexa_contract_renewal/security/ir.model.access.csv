@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nex_contract_renewal_manager,nex.contract.renewal manager,model_nex_contract_renewal,hr_contract.group_hr_contract_manager,1,1,1,1
+access_nex_contract_renewal_wizard_manager,nex.contract.renewal.wizard manager,model_nex_contract_renewal_wizard,hr_contract.group_hr_contract_manager,1,1,1,1

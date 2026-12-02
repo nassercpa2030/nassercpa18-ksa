@@ -1,0 +1,838 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!-- ============================================================== -->
+    <!-- Main dashboard                                                  -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.Dashboard">
+        <div class="o_action">
+        <!-- Odoo makes .o_content the scrollable area of a client action. -->
+        <div class="o_content o_ywt_hr_analytics">
+            <!-- Header -->
+            <div class="o_ywt_hr_header">
+                <div class="o_ywt_hr_title">
+                    <h1><i class="fa fa-bar-chart me-2"/>HR Analytics Dashboard</h1>
+                    <p t-if="state.data">
+                        <t t-esc="state.data.meta.date_from_label"/> - <t t-esc="state.data.meta.date_to_label"/>
+                        <t t-if="state.data.meta.cmp_from_label">
+                            <span class="mx-1">·</span>
+                            <span>compared with <t t-esc="state.data.meta.cmp_from_label"/> - <t t-esc="state.data.meta.cmp_to_label"/></span>
+                        </t>
+                    </p>
+                </div>
+                <div class="o_ywt_hr_actions">
+                    <button class="btn btn-light" t-on-click="refresh" t-att-disabled="state.refreshing"
+                            title="Recalculate the figures now">
+                        <i t-attf-class="fa fa-refresh {{ state.refreshing ? 'fa-spin' : '' }} me-1"/>Refresh
+                    </button>
+                    <button class="btn btn-light" t-if="state.data and state.data.meta.can_see_cost" t-on-click="openHistory">
+                        <i class="fa fa-history me-1"/>History
+                    </button>
+                    <button class="btn btn-primary o_ywt_hr_btn_brand" t-on-click="exportXlsx"
+                            t-att-disabled="state.exporting or !state.data">
+                        <i t-attf-class="fa {{ state.exporting ? 'fa-circle-o-notch fa-spin' : 'fa-file-excel-o' }} me-1"/>Export Excel
+                    </button>
+                    <button class="btn btn-light" t-if="state.options and state.options.can_configure"
+                            t-on-click="openSettings" title="Settings">
+                        <i class="fa fa-cog"/>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="o_ywt_hr_filters" t-if="state.options">
+                <div class="o_ywt_hr_dropdown" t-if="state.options.companies.length > 1">
+                    <button class="btn o_ywt_hr_filter_btn" t-on-click="(ev) => this.toggleDropdown('company', ev)">
+                        <i class="fa fa-building-o me-2"/><t t-esc="companyLabel"/><i class="fa fa-caret-down ms-2"/>
+                    </button>
+                    <div class="o_ywt_hr_dropdown_menu" t-if="state.openDropdown === 'company'">
+                        <label class="o_ywt_hr_dropdown_item" t-foreach="state.options.companies" t-as="company"
+                               t-key="company.id">
+                            <input type="checkbox" class="form-check-input me-2"
+                                   t-att-checked="state.filters.company_ids.includes(company.id)"
+                                   t-on-change="() => this.toggleFilterValue('company_ids', company.id)"/>
+                            <t t-esc="company.name"/>
+                        </label>
+                        <div class="o_ywt_hr_dropdown_footer">
+                            <button class="btn btn-link btn-sm" t-on-click="() => this.clearFilter('company_ids')">All companies</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_ywt_hr_dropdown">
+                    <button class="btn o_ywt_hr_filter_btn" t-on-click="(ev) => this.toggleDropdown('department', ev)">
+                        <i class="fa fa-sitemap me-2"/><t t-esc="departmentLabel"/><i class="fa fa-caret-down ms-2"/>
+                    </button>
+                    <div class="o_ywt_hr_dropdown_menu o_ywt_hr_dropdown_wide" t-if="state.openDropdown === 'department'">
+                        <input type="text" class="form-control form-control-sm mb-2" placeholder="Search departments..."
+                               t-model="state.departmentSearch"/>
+                        <div class="o_ywt_hr_dropdown_scroll">
+                            <label class="o_ywt_hr_dropdown_item" t-foreach="visibleDepartments" t-as="department"
+                                   t-key="department.id">
+                                <input type="checkbox" class="form-check-input me-2"
+                                       t-att-checked="state.filters.department_ids.includes(department.id)"
+                                       t-on-change="() => this.toggleFilterValue('department_ids', department.id)"/>
+                                <t t-esc="department.name"/>
+                            </label>
+                            <div t-if="!visibleDepartments.length" class="text-muted small p-2">No department found.</div>
+                        </div>
+                        <div class="o_ywt_hr_dropdown_footer">
+                            <button class="btn btn-link btn-sm" t-on-click="() => this.clearFilter('department_ids')">Clear selection</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_ywt_hr_filter_group">
+                    <i class="fa fa-calendar"/>
+                    <select class="form-select form-select-sm" t-on-change="onPeriodChange">
+                        <t t-foreach="state.options.periods" t-as="period" t-key="period.key">
+                            <option t-att-value="period.key" t-att-selected="period.key === state.filters.period"
+                                    t-esc="period.label"/>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="o_ywt_hr_filter_group" t-if="state.filters.period === 'custom'">
+                    <input type="date" class="form-control form-control-sm" t-model="state.filters.date_from"/>
+                    <span>to</span>
+                    <input type="date" class="form-control form-control-sm" t-model="state.filters.date_to"/>
+                    <button class="btn btn-sm btn-primary o_ywt_hr_btn_brand" t-on-click="applyCustomRange">Apply</button>
+                </div>
+
+                <div class="o_ywt_hr_filter_group">
+                    <i class="fa fa-balance-scale"/>
+                    <select class="form-select form-select-sm" t-on-change="onComparisonChange">
+                        <t t-foreach="state.options.comparisons" t-as="comparison" t-key="comparison.key">
+                            <option t-att-value="comparison.key"
+                                    t-att-selected="comparison.key === state.filters.comparison"
+                                    t-esc="comparison.label"/>
+                        </t>
+                    </select>
+                </div>
+
+                <span class="o_ywt_hr_badge_restricted" t-if="state.options.restricted">
+                    <i class="fa fa-lock me-1"/>Restricted view
+                </span>
+            </div>
+
+            <!-- Loading / error -->
+            <div class="o_ywt_hr_loading" t-if="state.loading">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                <p>Analyzing workforce data...</p>
+            </div>
+            <div class="alert alert-danger m-3" role="alert" t-elif="state.error">
+                <h5><i class="fa fa-exclamation-triangle me-2"/>The dashboard could not be loaded</h5>
+                <p class="mb-2" t-esc="state.error"/>
+                <button class="btn btn-outline-danger btn-sm" t-on-click="() => this.loadData()">Try again</button>
+            </div>
+
+            <t t-elif="state.data">
+                <div class="alert alert-info mx-3" t-if="state.data.meta.no_department_access">
+                    <i class="fa fa-info-circle me-2"/>You do not manage any department or employee, so there is no data to display.
+                    Ask your HR administrator for access.
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav o_ywt_hr_tabs">
+                    <li class="nav-item" t-foreach="tabs" t-as="tab" t-key="tab.key">
+                        <button type="button" t-attf-class="nav-link {{ state.tab === tab.key ? 'active' : '' }}"
+                                t-att-data-tab="tab.key" t-on-click="() => this.setTab(tab.key)">
+                            <i t-attf-class="fa {{ tab.icon }} me-1"/><t t-esc="tab.label"/>
+                            <span t-if="tab.badge" class="o_ywt_hr_tab_badge" t-esc="tab.badge"/>
+                        </button>
+                    </li>
+                </ul>
+
+                <div t-attf-class="o_ywt_hr_body {{ state.refreshing ? 'o_ywt_hr_refreshing' : '' }}">
+                    <t t-if="state.tab === 'overview'" t-call="ywt_hr_analytics_dashboard.TabOverview"/>
+                    <t t-elif="state.tab === 'workforce'" t-call="ywt_hr_analytics_dashboard.TabWorkforce"/>
+                    <t t-elif="state.tab === 'attrition'" t-call="ywt_hr_analytics_dashboard.TabAttrition"/>
+                    <t t-elif="state.tab === 'risk'" t-call="ywt_hr_analytics_dashboard.TabRisk"/>
+                    <t t-elif="state.tab === 'cost' and state.data.cost" t-call="ywt_hr_analytics_dashboard.TabCost"/>
+                    <t t-elif="state.tab === 'pay' and state.data.pay_gap" t-call="ywt_hr_analytics_dashboard.TabPay"/>
+                    <t t-elif="state.tab === 'alerts'" t-call="ywt_hr_analytics_dashboard.TabAlerts"/>
+                    <t t-elif="state.tab === 'leave'" t-call="ywt_hr_analytics_dashboard.TabLeave"/>
+                    <t t-elif="state.tab === 'distribution'" t-call="ywt_hr_analytics_dashboard.TabDistribution"/>
+                </div>
+
+                <div class="o_ywt_hr_footer">
+                    Attrition basis: <t t-esc="state.data.meta.attrition_basis"/>
+                    <span class="mx-1">·</span>
+                    Companies: <t t-esc="state.data.meta.companies.join(', ')"/>
+                    <span class="mx-1">·</span>
+                    <span class="o_ywt_hr_brand">HR Analytics by YoungWings Technologies</span>
+                </div>
+            </t>
+        </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Overview                                                        -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabOverview">
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-xl-3" t-foreach="kpiCards" t-as="card" t-key="card.key">
+                <div t-attf-class="o_ywt_hr_kpi o_ywt_hr_kpi_{{ card.key }} {{ isCardClickable(card) ? 'o_ywt_hr_clickable' : '' }}"
+                     t-on-click="() => this.onCardClick(card)">
+                    <div class="o_ywt_hr_kpi_icon"><i t-attf-class="fa {{ card.icon }}"/></div>
+                    <div class="o_ywt_hr_kpi_body">
+                        <span class="o_ywt_hr_kpi_label" t-esc="card.label"/>
+                        <span class="o_ywt_hr_kpi_value" t-esc="fmtValue(card.kpi.value, card.format)"/>
+                        <span t-if="card.kpi.delta !== null" t-attf-class="o_ywt_hr_delta {{ deltaClass(card.kpi) }}">
+                            <i t-attf-class="fa {{ deltaIcon(card.kpi) }} me-1"/><t t-esc="fmtDelta(card)"/>
+                        </span>
+                        <span class="o_ywt_hr_kpi_sub" t-esc="card.sub"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-8">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-line-chart me-2"/>Workforce Movement</h3>
+                        <span class="text-muted small">Headcount at month end, joiners and leavers</span>
+                    </div>
+                    <YwtHrChart config="charts.movement" height="300"/>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card h-100">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-lightbulb-o me-2"/>Insights</h3>
+                    </div>
+                    <ul class="o_ywt_hr_insights">
+                        <li t-foreach="state.data.insights" t-as="insight" t-key="insight_index"
+                            t-attf-class="o_ywt_hr_insight_{{ insight.level }}">
+                            <i t-attf-class="fa {{ insight.icon }}"/>
+                            <span t-esc="insight.text"/>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Headcount by Department</h3>
+                        <span class="text-muted small" t-if="canDrill">Click a bar to see the employees</span>
+                    </div>
+                    <YwtHrChart config="charts.departmentHeadcount" height="300"/>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-exchange me-2"/>Attrition Trend</h3>
+                        <span class="text-muted small">Monthly attrition rate vs joiners and leavers</span>
+                    </div>
+                    <YwtHrChart config="charts.attritionTrend" height="300"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Headcount / workforce                                           -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabWorkforce">
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Department Summary</h3>
+                        <span class="text-muted small">
+                            <t t-esc="fmtInt(state.data.kpis.headcount.value)"/> employees as of <t t-esc="state.data.meta.date_to_label"/>
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Manager</th>
+                                    <th class="text-end">Headcount</th>
+                                    <th class="text-end">Share</th>
+                                    <th class="text-end">Opening</th>
+                                    <th class="text-end">Joiners</th>
+                                    <th class="text-end">Leavers</th>
+                                    <th class="text-end">Net Change</th>
+                                    <th class="text-end">Avg Tenure</th>
+                                    <th class="text-end" t-if="state.data.meta.can_see_cost">Monthly Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.departments" t-as="dept" t-key="dept_index"
+                                    t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                    t-on-click="() => this.drillDepartment('headcount', dept)">
+                                    <td class="fw-bold" t-esc="dept.name"/>
+                                    <td t-esc="dept.manager"/>
+                                    <td class="text-end fw-bold" t-esc="fmtInt(dept.headcount)"/>
+                                    <td class="text-end">
+                                        <div class="o_ywt_hr_share">
+                                            <div class="o_ywt_hr_share_bar" t-attf-style="width: {{ dept.share }}%;"/>
+                                            <span t-esc="fmtPct(dept.share)"/>
+                                        </div>
+                                    </td>
+                                    <td class="text-end" t-esc="fmtInt(dept.opening)"/>
+                                    <td class="text-end text-success" t-esc="fmtInt(dept.joiners)"/>
+                                    <td class="text-end text-danger" t-esc="fmtInt(dept.leavers)"/>
+                                    <td t-attf-class="text-end {{ dept.net_change > 0 ? 'text-success' : (dept.net_change &lt; 0 ? 'text-danger' : '') }}"
+                                        t-esc="(dept.net_change > 0 ? '+' : '') + fmtInt(dept.net_change)"/>
+                                    <td class="text-end" t-esc="fmtValue(dept.avg_tenure, 'years')"/>
+                                    <td class="text-end" t-if="state.data.meta.can_see_cost" t-esc="fmtMoney(dept.monthly_cost)"/>
+                                </tr>
+                                <tr t-if="!state.data.departments.length">
+                                    <td colspan="10" class="text-center text-muted py-4">No employee matches the selected filters.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-briefcase me-2"/>Headcount by Job Position</h3>
+                        <span class="text-muted small">Top 10 of <t t-esc="state.data.distribution.jobs_total"/></span>
+                    </div>
+                    <YwtHrChart config="charts.jobs" height="320"/>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-building-o me-2"/>Headcount by Company</h3>
+                    </div>
+                    <table class="table o_ywt_hr_table mb-0">
+                        <thead>
+                            <tr><th>Company</th><th class="text-end">Headcount</th><th class="text-end">Share</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.data.distribution.companies" t-as="company" t-key="company.id"
+                                t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                t-on-click="() => this.drill('headcount', { company_id: company.id })">
+                                <td class="fw-bold" t-esc="company.name"/>
+                                <td class="text-end" t-esc="fmtInt(company.count)"/>
+                                <td class="text-end" t-esc="fmtPct(company.share)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Attrition                                                       -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabAttrition">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Attrition Rate</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtPct(state.data.kpis.attrition_rate.value)"/>
+                    <span class="o_ywt_hr_stat_sub">Annualized <t t-esc="fmtPct(state.data.kpis.annualized_attrition.value)"/></span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Voluntary / Involuntary</span>
+                    <span class="o_ywt_hr_stat_value">
+                        <t t-esc="fmtPct(state.data.attrition.voluntary_rate)"/> / <t t-esc="fmtPct(state.data.attrition.involuntary_rate)"/>
+                    </span>
+                    <span class="o_ywt_hr_stat_sub">Based on departure reasons</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">First-Year Leavers</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtInt(state.data.attrition.early_leavers)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtPct(state.data.kpis.early_attrition.value)"/> of counted leavers</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Retention Rate</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtPct(state.data.kpis.retention_rate.value)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtInt(state.data.stats.retained)"/> of <t t-esc="fmtInt(state.data.stats.opening)"/> employees stayed</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-8">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-exchange me-2"/>Joiners, Leavers &amp; Attrition Trend</h3>
+                    </div>
+                    <YwtHrChart config="charts.attritionTrend" height="320"/>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-pie-chart me-2"/>Voluntary vs Involuntary</h3>
+                    </div>
+                    <YwtHrChart t-if="state.data.stats.attrition_leavers" config="charts.split" height="320"/>
+                    <div t-else="" class="o_ywt_hr_empty">No leavers in the period.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Attrition by Department</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th class="text-end">Opening</th>
+                                    <th class="text-end">Joiners</th>
+                                    <th class="text-end">Leavers</th>
+                                    <th class="text-end">Attrition</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.attrition.departments" t-as="dept" t-key="dept_index"
+                                    t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                    t-on-click="() => this.drillDepartment('leavers', dept)">
+                                    <td class="fw-bold">
+                                        <t t-esc="dept.name"/>
+                                        <i t-if="dept.attrition_alert" class="fa fa-exclamation-triangle text-danger ms-1"
+                                           title="Attrition well above the overall rate"/>
+                                    </td>
+                                    <td class="text-end" t-esc="fmtInt(dept.opening)"/>
+                                    <td class="text-end text-success" t-esc="fmtInt(dept.joiners)"/>
+                                    <td class="text-end text-danger" t-esc="fmtInt(dept.leavers)"/>
+                                    <td class="text-end fw-bold" t-esc="fmtPct(dept.attrition_rate)"/>
+                                </tr>
+                                <tr t-if="!state.data.attrition.departments.length">
+                                    <td colspan="5" class="text-center text-muted py-4">No movement in the period.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sign-out me-2"/>Departure Reasons</h3>
+                    </div>
+                    <YwtHrChart t-if="state.data.attrition.reasons.length" config="charts.reasons" height="260"/>
+                    <div t-else="" class="o_ywt_hr_empty">No leavers in the period.</div>
+                    <ul class="list-unstyled small mt-2 mb-0" t-if="state.data.attrition.reasons.length">
+                        <li t-foreach="state.data.attrition.reasons" t-as="reason" t-key="reason_index" class="d-flex justify-content-between py-1 border-bottom">
+                            <span>
+                                <t t-esc="reason.name"/>
+                                <span class="badge bg-light text-dark ms-1" t-esc="attritionTypeLabel(reason.type)"/>
+                                <span class="badge bg-secondary ms-1" t-if="reason.excluded">Excluded</span>
+                            </span>
+                            <span class="fw-bold" t-esc="fmtInt(reason.count)"/>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-user-times me-2"/>Recent Leavers</h3>
+                        <button class="btn btn-link btn-sm" t-if="canDrill" t-on-click="() => this.drill('leavers')">View all</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Job Position</th>
+                                    <th>Departure Date</th>
+                                    <th>Reason</th>
+                                    <th class="text-end">Tenure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.attrition.recent_leavers" t-as="leaver" t-key="leaver.id">
+                                    <td class="fw-bold" t-esc="leaver.name"/>
+                                    <td t-esc="leaver.department"/>
+                                    <td t-esc="leaver.job"/>
+                                    <td t-esc="leaver.departure_date_label"/>
+                                    <td t-esc="leaver.reason"/>
+                                    <td class="text-end" t-esc="fmtValue(leaver.tenure, 'years')"/>
+                                </tr>
+                                <tr t-if="!state.data.attrition.recent_leavers.length">
+                                    <td colspan="6" class="text-center text-muted py-4">No leavers in the period.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Cost (authorized roles only)                                    -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabCost">
+        <t t-set="cost" t-value="state.data.cost"/>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Monthly Headcount Cost</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(cost.total)"/>
+                    <span class="o_ywt_hr_stat_sub" t-if="cost.overhead_pct">Includes <t t-esc="fmtPct(cost.overhead_pct)"/> employer overhead</span>
+                    <span class="o_ywt_hr_stat_sub" t-else="">Contract wages as of <t t-esc="state.data.meta.date_to_label"/></span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Annualized Cost</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(cost.annual)"/>
+                    <span class="o_ywt_hr_stat_sub">Monthly cost × 12</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Average Cost per Employee</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(cost.avg_cost)"/>
+                    <span class="o_ywt_hr_stat_sub">Per month, employees with a contract</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div t-attf-class="o_ywt_hr_stat {{ cost.missing_contract and canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                     t-on-click="() => cost.missing_contract and this.drill('no_contract')">
+                    <span class="o_ywt_hr_stat_label">Contract Coverage</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtPct(cost.coverage)"/>
+                    <span t-attf-class="o_ywt_hr_stat_sub {{ cost.missing_contract ? 'text-danger' : '' }}">
+                        <t t-esc="fmtInt(cost.missing_contract)"/> employees without running contract
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Monthly Cost by Department</h3>
+                    </div>
+                    <YwtHrChart config="charts.costDepartment" height="320"/>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-line-chart me-2"/>Cost Trend</h3>
+                        <span class="text-muted small">Running contracts at each month end</span>
+                    </div>
+                    <YwtHrChart config="charts.costTrend" height="320"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-7">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-table me-2"/>Cost by Department</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th class="text-end">Headcount</th>
+                                    <th class="text-end">With Contract</th>
+                                    <th class="text-end">Monthly Cost</th>
+                                    <th class="text-end">Annual Cost</th>
+                                    <th class="text-end">Avg / Employee</th>
+                                    <th class="text-end">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="cost.departments" t-as="dept" t-key="dept_index"
+                                    t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                    t-on-click="() => this.drillDepartment('headcount', dept)">
+                                    <td class="fw-bold" t-esc="dept.name"/>
+                                    <td class="text-end" t-esc="fmtInt(dept.headcount)"/>
+                                    <td class="text-end" t-esc="fmtInt(dept.with_contract)"/>
+                                    <td class="text-end fw-bold" t-esc="fmtMoney(dept.cost)"/>
+                                    <td class="text-end" t-esc="fmtMoney(dept.annual_cost)"/>
+                                    <td class="text-end" t-esc="fmtMoney(dept.avg_cost)"/>
+                                    <td class="text-end" t-esc="fmtPct(dept.share)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-briefcase me-2"/>Top Job Positions by Cost</h3>
+                    </div>
+                    <table class="table o_ywt_hr_table mb-0">
+                        <thead>
+                            <tr><th>Job Position</th><th class="text-end">Headcount</th><th class="text-end">Monthly Cost</th><th class="text-end">Avg</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="cost.jobs" t-as="job" t-key="job_index">
+                                <td class="fw-bold" t-esc="job.name"/>
+                                <td class="text-end" t-esc="fmtInt(job.headcount)"/>
+                                <td class="text-end" t-esc="fmtMoney(job.cost)"/>
+                                <td class="text-end" t-esc="fmtMoney(job.avg_cost)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <t t-call="ywt_hr_analytics_dashboard.LiabilitySection"/>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Time off                                                        -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabLeave">
+        <t t-set="leave" t-value="state.data.leave"/>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div t-attf-class="o_ywt_hr_stat {{ canDrillLeave ? 'o_ywt_hr_clickable' : '' }}" t-on-click="() => this.drill('leaves')">
+                    <span class="o_ywt_hr_stat_label">Days Taken</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtNum(leave.days, 1)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtInt(leave.requests)"/> approved requests</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Absence Rate</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtPct(leave.absence_rate)"/>
+                    <span class="o_ywt_hr_stat_sub">Of <t t-esc="fmtInt(leave.working_days)"/> working days</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Days per Employee</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtNum(leave.days_per_employee, 1)"/>
+                    <span class="o_ywt_hr_stat_sub">Average headcount basis</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div t-attf-class="o_ywt_hr_stat {{ canDrillLeave and leave.pending.requests ? 'o_ywt_hr_clickable' : '' }}"
+                     t-on-click="() => leave.pending.requests and this.drill('pending_leaves')">
+                    <span class="o_ywt_hr_stat_label">Pending Approval</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtInt(leave.pending.requests)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtNum(leave.pending.days, 1)"/> days, all dates</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-pie-chart me-2"/>Days by Time Off Type</h3>
+                    </div>
+                    <YwtHrChart t-if="leave.by_type.length" config="charts.leaveType" height="300"/>
+                    <div t-else="" class="o_ywt_hr_empty">No time off taken in the period.</div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-bar-chart me-2"/>Monthly Time Off Trend</h3>
+                    </div>
+                    <YwtHrChart config="charts.leaveTrend" height="300"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-balance-scale me-2"/>Balances Overview</h3>
+                        <span class="text-muted small">As of <t t-esc="leave.balances_date"/></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time Off Type</th>
+                                    <th class="text-end">Employees</th>
+                                    <th class="text-end">Allocated</th>
+                                    <th class="text-end">Taken</th>
+                                    <th class="text-end">Pending</th>
+                                    <th class="text-end">Remaining</th>
+                                    <th class="text-end">Used</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="leave.balances" t-as="balance" t-key="balance.id">
+                                    <td class="fw-bold" t-esc="balance.name"/>
+                                    <td class="text-end" t-esc="fmtInt(balance.employees)"/>
+                                    <td class="text-end" t-esc="fmtNum(balance.allocated, 1)"/>
+                                    <td class="text-end" t-esc="fmtNum(balance.taken, 1)"/>
+                                    <td class="text-end" t-esc="fmtNum(balance.pending, 1)"/>
+                                    <td t-attf-class="text-end fw-bold {{ balance.remaining &lt; 0 ? 'text-danger' : '' }}"
+                                        t-esc="fmtNum(balance.remaining, 1)"/>
+                                    <td class="text-end">
+                                        <div class="o_ywt_hr_share">
+                                            <div class="o_ywt_hr_share_bar" t-attf-style="width: {{ Math.min(balance.utilization, 100) }}%;"/>
+                                            <span t-esc="fmtPct(balance.utilization)"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr t-if="!leave.balances.length">
+                                    <td colspan="7" class="text-center text-muted py-4">No running allocation.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Time Off by Department</h3>
+                        <span class="text-muted small">Days per employee</span>
+                    </div>
+                    <YwtHrChart t-if="leave.by_department.length" config="charts.leaveDepartment" height="300"/>
+                    <div t-else="" class="o_ywt_hr_empty">No time off taken in the period.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-medkit me-2"/>Bradford Factor - Frequent Absences</h3>
+                        <span class="text-muted small">Score = spells² × days. High scores flag frequent short absences.</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th class="text-end">Spells</th>
+                                    <th class="text-end">Days</th>
+                                    <th class="text-end">Bradford Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="leave.bradford" t-as="row" t-key="row.id">
+                                    <td class="fw-bold" t-esc="row.name"/>
+                                    <td t-esc="row.department"/>
+                                    <td class="text-end" t-esc="fmtInt(row.spells)"/>
+                                    <td class="text-end" t-esc="fmtNum(row.days, 1)"/>
+                                    <td class="text-end">
+                                        <span t-attf-class="badge {{ row.score >= 250 ? 'bg-danger' : (row.score >= 50 ? 'bg-warning text-dark' : 'bg-light text-dark') }}"
+                                              t-esc="fmtNum(row.score, 0)"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="!leave.bradford.length">
+                                    <td colspan="5" class="text-center text-muted py-4">No absence in the period.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Tenure & distribution                                           -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabDistribution">
+        <t t-set="dist" t-value="state.data.distribution"/>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-hourglass-half me-2"/>Tenure Bands</h3>
+                        <span class="text-muted small">Average <t t-esc="fmtValue(state.data.kpis.avg_tenure.value, 'years')"/></span>
+                    </div>
+                    <YwtHrChart config="charts.tenure" height="280"/>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-birthday-cake me-2"/>Age Bands</h3>
+                    </div>
+                    <YwtHrChart config="charts.age" height="280"/>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-venus-mars me-2"/>Gender</h3>
+                    </div>
+                    <YwtHrChart t-if="dist.gender.length" config="charts.gender" height="260"/>
+                    <div t-else="" class="o_ywt_hr_empty">No employee.</div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-id-badge me-2"/>Employee Type</h3>
+                    </div>
+                    <YwtHrChart t-if="dist.employee_type.length" config="charts.employeeType" height="260"/>
+                    <div t-else="" class="o_ywt_hr_empty">No employee.</div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Average Tenure by Department</h3>
+                    </div>
+                    <YwtHrChart config="charts.tenureDepartment" height="260"/>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-table me-2"/>Distribution Details</h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-xl-3" t-foreach="[['tenure', 'Tenure'], ['age', 'Age'], ['gender', 'Gender'], ['employee_type', 'Employee Type']]"
+                             t-as="block" t-key="block[0]">
+                            <h6 class="text-muted text-uppercase small mt-2" t-esc="block[1]"/>
+                            <table class="table table-sm o_ywt_hr_table">
+                                <tbody>
+                                    <tr t-foreach="dist[block[0]]" t-as="item" t-key="item_index">
+                                        <td t-esc="item.label"/>
+                                        <td class="text-end fw-bold" t-esc="fmtInt(item.count)"/>
+                                        <td class="text-end text-muted" t-esc="fmtPct(item.share)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

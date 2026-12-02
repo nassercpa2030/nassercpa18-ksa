@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nexa_contract_renewal_wizard_view_form" model="ir.ui.view">
+        <field name="name">nex.contract.renewal.wizard.form</field>
+        <field name="model">nex.contract.renewal.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Renewal Step">
+                <field name="pic_employee_ids" invisible="1"/>
+                <field name="allowed_stages" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="contract_id" force_save="1"/>
+                        <field name="employee_id" widget="many2one_avatar_employee"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                    <group>
+                        <field name="current_stage"/>
+                        <field name="stage" readonly="1" force_save="1" widget="badge"
+                            decoration-danger="stage == 'not_renewed'"
+                            decoration-success="stage != 'not_renewed'"/>
+                    </group>
+                </group>
+                <group string="Appraisal" invisible="stage != 'appraisal'">
+                    <field name="appraisal_sent_date" required="stage == 'appraisal'"/>
+                    <field name="appraisal_returned_date" required="stage == 'appraisal'"/>
+                </group>
+                <group string="Meeting" invisible="stage != 'meeting'">
+                    <field name="meeting_date" required="stage == 'meeting'"/>
+                    <field name="meeting_pic_id" required="stage == 'meeting'"
+                        options="{'no_create': True}"/>
+                </group>
+                <group string="Renewal" invisible="stage != 'renewed'">
+                    <field name="new_date_end" required="stage == 'renewed'"/>
+                    <field name="decision_date" string="Signed On" required="stage == 'renewed'"/>
+                </group>
+                <group string="Not Renewed" invisible="stage != 'not_renewed'">
+                    <field name="decision_date" required="stage == 'not_renewed'"/>
+                    <field name="register_departure"/>
+                    <field name="departure_reason_id" invisible="not register_departure"
+                        required="stage == 'not_renewed' and register_departure"
+                        options="{'no_create': True}"/>
+                    <field name="departure_date" invisible="not register_departure"
+                        required="stage == 'not_renewed' and register_departure"/>
+                    <field name="archive_user" invisible="not register_departure"
+                        groups="base.group_erp_manager"/>
+                    <field name="departure_description" invisible="not register_departure"
+                        placeholder="Optional"/>
+                </group>
+                <div class="alert alert-info mb-0" role="status" invisible="stage != 'renewed'">
+                    The end date of this contract is moved to the new end date. The renewal of the
+                    next end date starts again from the first step.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                    invisible="stage != 'not_renewed' or not register_departure">
+                    The employee is <b>archived now</b> and the running contract ends on the
+                    departure date, as with the standard Departure wizard.
+                </div>
+                <div class="alert alert-info mb-0" role="status"
+                    invisible="stage != 'not_renewed' or register_departure">
+                    The contract keeps running until its end date. Register the departure later
+                    from the employee form (Action, Archive).
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

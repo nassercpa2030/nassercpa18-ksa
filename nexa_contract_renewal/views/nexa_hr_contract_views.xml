@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nexa_hr_contract_view_form" model="ir.ui.view">
+        <field name="name">hr.contract.form.nexa.contract.renewal</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[1]" position="before">
+                <field name="nex_renewal_stage" invisible="1" groups="hr_contract.group_hr_contract_manager"/>
+                <button name="action_nex_renewal_step" type="object" string="Renewal Step"
+                    groups="hr_contract.group_hr_contract_manager"
+                    invisible="state not in ('open', 'close') or not date_end or nex_renewal_stage in ('renewed', 'not_renewed')"/>
+                <button name="action_nex_not_renewed" type="object" string="Not Renewed"
+                    groups="hr_contract.group_hr_contract_manager"
+                    invisible="state not in ('open', 'close') or not date_end or nex_renewal_stage in ('renewed', 'not_renewed')"/>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_nex_open_renewals" type="object" class="oe_stat_button"
+                    icon="fa-refresh" groups="hr_contract.group_hr_contract_manager"
+                    invisible="not nex_renewal_count">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="nex_renewal_count"/></span>
+                        <span class="o_stat_text">Renewals</span>
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+
+</odoo>

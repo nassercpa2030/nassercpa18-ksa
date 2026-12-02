@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nexa_res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.nexa.contract.renewal</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr']" position="inside">
+                <block title="Contract Renewal" name="nexa_contract_renewal_setting_container">
+                    <setting id="nex_renew_reminder" string="Renewal notice"
+                        company_dependent="1"
+                        help="Contracts ending within this period appear on the renewal dashboard, and HR receives one email reminder per contract.">
+                        <div class="content-group">
+                            <div class="mt8">
+                                <field name="nex_renew_notice_weeks" class="o_light_label w-25"/>
+                                <span> weeks before the end date</span>
+                            </div>
+                            <div class="mt8">
+                                <label for="nex_renew_emails" string="Send the reminder to" class="o_light_label me-2"/>
+                                <field name="nex_renew_emails" placeholder="hr@example.com, manager@example.com"/>
+                            </div>
+                            <div class="text-muted small">Empty: the HR Responsible of the contract.</div>
+                        </div>
+                    </setting>
+                    <setting id="nex_renew_pic" string="Persons in charge" company_dependent="1"
+                        help="Who can follow a renewal or lead the meeting: the employees of these departments and these employees.">
+                        <div class="content-group">
+                            <div class="mt8">
+                                <label for="nex_renew_pic_department_ids" string="Departments" class="o_light_label me-2"/>
+                                <field name="nex_renew_pic_department_ids" widget="many2many_tags"
+                                    options="{'no_create': True}" placeholder="e.g. Human Resources"/>
+                            </div>
+                            <div class="mt8">
+                                <label for="nex_renew_pic_employee_ids" string="Employees" class="o_light_label me-2"/>
+                                <field name="nex_renew_pic_employee_ids" widget="many2many_avatar_employee"
+                                    options="{'no_create': True}" placeholder="Choose employees"/>
+                            </div>
+                            <div class="text-muted small">Both empty: the employees whose user is an Employees Officer.</div>
+                        </div>
+                    </setting>
+                    <setting id="nex_renew_use_appraisal" company_dependent="1"
+                        help="Send the appraisal form and get it back before the meeting.">
+                        <field name="nex_renew_use_appraisal"/>
+                    </setting>
+                    <setting id="nex_renew_use_meeting" company_dependent="1"
+                        help="Hold a renewal meeting with the employee before the decision.">
+                        <field name="nex_renew_use_meeting"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

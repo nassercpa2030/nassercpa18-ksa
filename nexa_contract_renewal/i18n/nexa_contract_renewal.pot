@@ -1,0 +1,1249 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nexa_contract_renewal
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-16 07:01+0000\n"
+"PO-Revision-Date: 2026-11-16 07:01+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid ""
+"%s cannot be chosen as person in charge (see Settings > Employees > Contract"
+" Renewal)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid ""
+"%s cannot lead the renewal meeting (see Settings > Employees > Contract "
+"Renewal)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.js:0
+msgid "%s days left"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.js:0
+msgid "1 day left"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:mail.template,body_html:nexa_contract_renewal.nexa_mail_template_renewal_reminder
+msgid ""
+"<div style=\"margin:0;padding:0;background:#f4f5f7;\">\n"
+"  <div style=\"max-width:600px;margin:0 auto;padding:16px;font-family:Arial,Helvetica,sans-serif;color:#374151;\">\n"
+"    <div style=\"background:#1f3864;color:#ffffff;padding:16px 20px;border-radius:12px 12px 0 0;\">\n"
+"      <div style=\"font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;\">Contract renewal reminder</div>\n"
+"      <div style=\"font-size:20px;font-weight:bold;\"><t t-out=\"object.employee_id.name or ''\"/></div>\n"
+"    </div>\n"
+"    <div style=\"background:#ffffff;padding:20px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;\">\n"
+"      <p style=\"margin:0 0 12px;\">Hello,</p>\n"
+"      <p style=\"margin:0 0 16px;\">\n"
+"        The contract below ends in <b><t t-out=\"object.days_left\"/> days</b>.\n"
+"        Please decide whether it is renewed.\n"
+"      </p>\n"
+"      <table style=\"width:100%;border-collapse:collapse;font-size:14px;\">\n"
+"        <tr>\n"
+"          <td style=\"padding:6px 0;color:#6b7280;width:160px;\">Employee</td>\n"
+"          <td style=\"padding:6px 0;\"><t t-out=\"object.employee_id.name or ''\"/></td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"          <td style=\"padding:6px 0;color:#6b7280;\">Contract</td>\n"
+"          <td style=\"padding:6px 0;\"><t t-out=\"object.contract_id.name or ''\"/></td>\n"
+"        </tr>\n"
+"        <tr t-if=\"object.job_id\">\n"
+"          <td style=\"padding:6px 0;color:#6b7280;\">Job Position</td>\n"
+"          <td style=\"padding:6px 0;\"><t t-out=\"object.job_id.name or ''\"/></td>\n"
+"        </tr>\n"
+"        <tr t-if=\"object.department_id\">\n"
+"          <td style=\"padding:6px 0;color:#6b7280;\">Department</td>\n"
+"          <td style=\"padding:6px 0;\"><t t-out=\"object.department_id.name or ''\"/></td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"          <td style=\"padding:6px 0;color:#6b7280;\">Company</td>\n"
+"          <td style=\"padding:6px 0;\"><t t-out=\"object.company_id.name or ''\"/></td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"          <td style=\"padding:6px 0;color:#6b7280;\">Contract period</td>\n"
+"          <td style=\"padding:6px 0;\">\n"
+"            <t t-out=\"format_date(object.contract_date_start)\"/> - <b><t t-out=\"format_date(object.date_end)\"/></b>\n"
+"          </td>\n"
+"        </tr>\n"
+"      </table>\n"
+"      <div style=\"margin:20px 0 0;\">\n"
+"        <a t-att-href=\"object._nex_record_url()\" style=\"background:#1f3864;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-size:14px;display:inline-block;\">\n"
+"          Open the renewal\n"
+"        </a>\n"
+"      </div>\n"
+"      <p style=\"margin:16px 0 0;color:#9ca3af;font-size:12px;border-top:1px solid #f0f1f3;padding-top:12px;\">\n"
+"        Automatic email from <t t-out=\"object.company_id.name or ''\"/>. Change the recipients in\n"
+"        Settings, Employees, Contract Renewal.\n"
+"      </p>\n"
+"    </div>\n"
+"  </div>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_hr_contract_view_form
+msgid "<span class=\"o_stat_text\">Renewals</span>"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "<span> weeks before the end date</span>"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.constraint,message:nexa_contract_renewal.constraint_nex_contract_renewal_nex_contract_cycle_uniq
+msgid "A contract has only one renewal per end date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_use_meeting
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_use_meeting
+msgid "A renewal meeting is held with the employee before the decision."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.actions.act_window,help:nexa_contract_renewal.nexa_action_contract_renewal
+msgid ""
+"A renewal starts when a running contract enters the notice period: the reminder,\n"
+"                the person in charge or the first step creates it."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_notice_weeks
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_notice_weeks
+msgid ""
+"A running contract appears on the renewal dashboard, and the reminder is "
+"sent, when it ends within this number of weeks."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__departure_description
+msgid "Additional Information"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "All departments"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__pic_employee_ids
+msgid "Allowed Persons in Charge"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__allowed_stages
+msgid "Allowed Stages"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Appraisal"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__hr_contract__nex_renewal_stage__appraisal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__stage__appraisal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__current_stage__appraisal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__stage__appraisal
+msgid "Appraisal Done"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__appraisal_returned_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__appraisal_returned_date
+msgid "Appraisal Returned On"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__appraisal_sent_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__appraisal_sent_date
+msgid "Appraisal Sent On"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_use_appraisal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_use_appraisal
+msgid "Appraisal Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__appraisal_timing
+msgid "Appraisal Timing"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Appraisal returned"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Appraisal sent"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__archive_user
+msgid "Archive the User"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal_wizard__register_departure
+msgid ""
+"Archive the employee now with the standard Departure wizard of Odoo: the "
+"running contract ends on the departure date. Leave it unchecked to let the "
+"contract run until its end date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal_wizard__archive_user
+msgid "Archive the user of the employee too (needs the Access Rights role)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Assign"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Both empty: the employees whose user is an Employees Officer."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Choose employees"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model,name:nexa_contract_renewal.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__company_id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__company_id
+msgid "Company"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model,name:nexa_contract_renewal.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model,name:nexa_contract_renewal.model_hr_contract
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__contract_id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__contract_id
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Contract"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__date_end
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Contract End Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model,name:nexa_contract_renewal.model_nex_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Contract Renewal"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model,name:nexa_contract_renewal.model_nex_contract_renewal_wizard
+msgid "Contract Renewal Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:mail.template,name:nexa_contract_renewal.nexa_mail_template_renewal_reminder
+msgid "Contract Renewal: Reminder"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.actions.server,name:nexa_contract_renewal.nexa_cron_renewal_reminder_ir_actions_server
+msgid "Contract Renewal: Send Reminders"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.actions.client,name:nexa_contract_renewal.nexa_action_renewal_dashboard
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_list
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_pivot
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Contract Renewals"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__contract_date_start
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__date_start
+msgid "Contract Start Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Contract not renewed."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:mail.template,subject:nexa_contract_renewal.nexa_mail_template_renewal_reminder
+msgid ""
+"Contract renewal: {{ object.employee_id.name }} - ends on {{ "
+"format_date(object.date_end) }}"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Contract renewed: end date %(old)s → <b>%(new)s</b>."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.ui.menu,name:nexa_contract_renewal.nexa_menu_contract_renewal_dashboard
+msgid "Contracts Ending Soon"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Contracts ending soon"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid ""
+"Contracts ending within this period appear on the renewal dashboard, and HR "
+"receives one email reminder per contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__create_uid
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__create_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__date_end
+msgid "Current End Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__is_current
+msgid "Current Renewal"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__current_stage
+msgid "Current Stage"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__decision_date
+msgid "Date the renewal was signed, or the decision not to renew was taken."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__days_left
+msgid "Days Left"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Decision"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__decision_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__decision_date
+msgid "Decision Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__department_id
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Department"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Departments"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__departure_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__departure_date
+msgid "Departure Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__departure_reason_id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__departure_reason_id
+msgid "Departure Reason"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__display_name
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_emails
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_emails
+msgid ""
+"Email addresses separated by commas. Empty: the reminder goes to the HR "
+"Responsible of the contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__employee_id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__employee_id
+msgid "Employee"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Employees"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_pic_department_ids
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_pic_department_ids
+msgid ""
+"Employees of these departments (and their sub-departments) can be chosen as "
+"person in charge of a renewal."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Empty: the HR Responsible of the contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "End Month"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal_wizard__date_end
+msgid "End date of the contract (if it's a fixed-term contract)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__date_end
+msgid ""
+"End date of the contract when this renewal started. A new end date starts a "
+"new renewal."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Ending soon"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Ends"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.js:0
+msgid "Ends today"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_list
+msgid "Export Excel"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__duration_months
+msgid "Extension (Months)"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "Fill in the dates the appraisal was sent and returned."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "Fill in the decision date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "Fill in the departure reason and the departure date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "Fill in the meeting date and who led the meeting."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "Fill in the new end date and the decision date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Follow-up"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Group By"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__pic_id
+msgid "HR employee who follows this renewal."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Hold a renewal meeting with the employee before the decision."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__id
+msgid "ID"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__message_has_error
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "In Progress"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "In progress"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__job_id
+msgid "Job Position"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Join Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__write_uid
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__write_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__appraisal_timing__late
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__renewal_timing__late
+msgid "Late"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Led by"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Meeting"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__meeting_date
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__meeting_date
+msgid "Meeting Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__hr_contract__nex_renewal_stage__meeting
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__stage__meeting
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__current_stage__meeting
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__stage__meeting
+msgid "Meeting Done"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__meeting_pic_id
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__meeting_pic_id
+msgid "Meeting Led By"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_use_meeting
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_use_meeting
+msgid "Meeting Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__new_date_end
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__new_date_end
+msgid "New End Date"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Next"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Next Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "No contract matches these filters."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.actions.act_window,help:nexa_contract_renewal.nexa_action_contract_renewal
+msgid "No contract renewal yet"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "No running contract ends in the next"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid ""
+"Nobody to choose yet: set the persons in charge in Settings, Employees, "
+"Contract Renewal."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__hr_contract__nex_renewal_stage__not_renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__stage__not_renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__current_stage__not_renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__stage__not_renewed
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_hr_contract_view_form
+msgid "Not Renewed"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__hr_contract__nex_renewal_stage__new
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__stage__new
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__current_stage__new
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__stage__new
+msgid "Not Started"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Not renewed"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Not started"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__note
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__appraisal_timing__on_time
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__renewal_timing__on_time
+msgid "On Time"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__appraisal_timing
+msgid "On time when the appraisal came back on or before the meeting date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__renewal_timing
+msgid ""
+"On time when the renewal was signed on or before the contract end date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Only contract administrators can follow contract renewals."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Open the contract"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Optional"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__pic_id
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Person in Charge"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Person in charge"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Person in charge of this renewal"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Persons in charge"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal_wizard__new_date_end
+msgid "Proposed: same length as the current contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_form
+msgid "Reason of the decision, action plan, follow-up..."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Refresh"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__register_departure
+msgid "Register the Departure Now"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Reminder"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__notified_date
+msgid "Reminder Sent On"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__renewal_id
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Renewal"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_hr_contract__nex_renewal_count
+msgid "Renewal Count"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+#: model:ir.actions.act_window,name:nexa_contract_renewal.nexa_action_contract_renewal
+#: model:ir.ui.menu,name:nexa_contract_renewal.nexa_menu_contract_renewal_history
+msgid "Renewal History"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_notice_weeks
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_notice_weeks
+msgid "Renewal Notice (Weeks)"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_pic_department_ids
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_pic_department_ids
+msgid "Renewal PIC Departments"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_pic_employee_ids
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_pic_employee_ids
+msgid "Renewal PIC Employees"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_company__nex_renew_emails
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_res_config_settings__nex_renew_emails
+msgid "Renewal Reminder Recipients"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_hr_contract__nex_renewal_stage
+msgid "Renewal Stage"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#. odoo-python
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.js:0
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_hr_contract_view_form
+msgid "Renewal Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__renewal_timing
+msgid "Renewal Timing"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Renewal notice"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Renewal reminder sent to %s."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Renewal steps"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_hr_contract__nex_renewal_ids
+#: model:ir.ui.menu,name:nexa_contract_renewal.nexa_menu_contract_renewal_root
+msgid "Renewals"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__hr_contract__nex_renewal_stage__renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal__stage__renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__current_stage__renewed
+#: model:ir.model.fields.selection,name:nexa_contract_renewal.selection__nex_contract_renewal_wizard__stage__renewed
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Renewed"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Renewed Late"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.js:0
+msgid "Running contracts that end in the next %s weeks"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Save"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Search an employee, a department, a contract..."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Send the appraisal form and get it back before the meeting."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "Send the reminder to"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:mail.template,description:nexa_contract_renewal.nexa_mail_template_renewal_reminder
+msgid "Sent to HR when a running contract enters the renewal notice period"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid "Signed On"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__stage
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_view_search
+msgid "Stage"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_hr_contract__nex_renewal_stage
+msgid "Stage of the renewal of the current end date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal_wizard__stage
+msgid "Step"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "Steps cannot be skipped. Next step for %(name)s: %(stage)s."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "The appraisal cannot come back before it was sent."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_use_appraisal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_use_appraisal
+msgid "The appraisal form is sent and returned before the renewal meeting."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "The contract %s has no end date: there is nothing to renew."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "The contract does not exist anymore."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid ""
+"The contract keeps running until its end date. Register the departure later\n"
+"                    from the employee form (Action, Archive)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__is_current
+msgid ""
+"The contract still ends on this date and the renewal is not decided yet."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "The departure date cannot be before the start of the contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid ""
+"The employee is <b>archived now</b> and the running contract ends on the\n"
+"                    departure date, as with the standard Departure wizard."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid ""
+"The end date of the contract changed since this renewal started. Use the "
+"renewal of the current end date."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_contract_renewal_wizard_view_form
+msgid ""
+"The end date of this contract is moved to the new end date. The renewal of the\n"
+"                    next end date starts again from the first step."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "The new end date must be after the current end date (%s)."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_res_company.py:0
+msgid "The renewal notice must be between 1 and 52 weeks."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "The renewal of %s is already decided."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "The renewal of this contract is already decided."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_company__nex_renew_pic_employee_ids
+#: model:ir.model.fields,help:nexa_contract_renewal.field_res_config_settings__nex_renew_pic_employee_ids
+msgid ""
+"These employees can be chosen as person in charge of a renewal. With no "
+"department and no employee set, the employees whose user is an Employees "
+"Officer can be chosen."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/models/nexa_contract_renewal.py:0
+msgid "This renewal is closed."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-python
+#: code:addons/nexa_contract_renewal/wizard/nexa_contract_renewal_wizard.py:0
+msgid "This step is not available for this contract."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,field_description:nexa_contract_renewal.field_nex_contract_renewal__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model:ir.model.fields,help:nexa_contract_renewal.field_nex_contract_renewal__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid ""
+"Who can follow a renewal or lead the meeting: the employees of these "
+"departments and these employees."
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "Within 14 days"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "e.g. Human Resources"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#: model_terms:ir.ui.view,arch_db:nexa_contract_renewal.nexa_res_config_settings_view_form
+msgid "hr@example.com, manager@example.com"
+msgstr ""
+
+#. module: nexa_contract_renewal
+#. odoo-javascript
+#: code:addons/nexa_contract_renewal/static/src/nexa_renewal_dashboard.xml:0
+msgid "weeks."
+msgstr ""
