@@ -14,15 +14,44 @@
                     <field name="salary_attachment_ids"
                            nolabel="1"
                            readonly="1">
-
                         <list create="0" edit="0" delete="0">
+
+                             <field name="display_name"/>
+
+                             <field name="total_amount"
+                                   string="الإجمالي"
+                                   sum="إجمالي المبالغ"
+                                   decoration-primary="total_amount > 0"/>
+
+                            <field name="state"
+                                 decoration-warning="state == 'open'"
+                                 decoration-success="state == 'close'"/>
+
+                            <field name="monthly_amount"
+                                 string="الخصم الشهري"
+                                 sum="إجمالي الخصم الشهري"
+                                 decoration-info="1"/>
+
+                            <field name="paid_amount"
+                                  widget="badge"
+                                  sum="إجمالي المدفوع"
+                                  decoration-success="paid_amount > 0"/>
+
+                             <field name="remaining_amount"
+                                  widget="badge"
+                                  sum="إجمالي المتبقي"
+                                  decoration-danger="remaining_amount > 0"/>
+
+                         </list>
+
+                        <!-- <list create="0" edit="0" delete="0" >
                            <field name="display_name"/>
-                           <field name="total_amount" string="الإجمالي"  decoration-info="monthly_amount > 0"/>
-                          <field name="state" decoration-warning="state == 'open'"/>
-                            <field name="monthly_amount" string="الإجمالي" style="color:green;"/>
-                          <field name="paid_amount" widget="badge" decoration-primary="monthly_amount > 0"/>
+                           <field name="total_amount" string="الإجمالي"  decoration-primary="monthly_amount > 0"/>
+                          <field name="state" decoration-warning="state == 'open'" decoration-success="state == 'close'" />
+                            <field name="monthly_amount" string="الخصم الشهري" decoration-info="1"/>
+                          <field name="paid_amount" widget="badge" decoration-success="monthly_amount > 0"/>
                          <field name="remaining_amount" widget="badge" decoration-danger="remaining_amount > 0"/>
-                       </list>
+                       </list> -->
 
                     </field>
 
