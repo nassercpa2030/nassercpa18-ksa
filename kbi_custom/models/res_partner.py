@@ -1647,7 +1647,8 @@ class ApprovalRequest ( models.Model ) :
         "salary_attachment_ids.remaining_amount",)
     def _compute_salary_attachment_totals(self):
         for request in self:
-            attachments = request.salary_attachment_ids
+            employee = request.request_owner_employee_id
+            attachments = employee.salary_attachment_ids.filtered(lambda loan: loan.remaining_amount > 0 ) if employee else self.env["hr.salary.attachment"]
 
             request.salary_attachments_total_amount = sum(
                 attachments.mapped("total_amount")
