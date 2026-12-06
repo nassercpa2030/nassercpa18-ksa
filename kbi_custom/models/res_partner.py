@@ -1594,7 +1594,7 @@ class ApprovalRequest ( models.Model ) :
         Attachment = self.env['hr.salary.attachment']
 
         for request in self :
-            if request.id in [10 , 12 , 16] and request.request_owner_employee_id :
+            if request.category_id.id in [10 , 12 , 16] and request.request_owner_employee_id :
                 request.salary_attachment_ids = Attachment.search ( [
                     ('employee_ids' , 'in' , request.request_owner_employee_id.id) ,
                 ] )
