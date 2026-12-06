@@ -1,127 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-
-    <record id="approval_request_salary_attachment_view" model="ir.ui.view">
-        <field name="name">approval.request.salary.attachment.view</field>
+    <record id="approval_request_salary_modern_view" model="ir.ui.view">
+        <field name="name">approval.request.salary.modern.view</field>
         <field name="model">approval.request</field>
 
-        <!-- استخدمنا فورم طلب الموافقة الأصلي -->
+        <!-- استخدم External ID للفورم الأصلي في قاعدة بياناتك -->
         <field name="inherit_id" ref="approvals.approval_request_view_form"/>
 
         <field name="arch" type="xml">
 
-            <!-- ===================================== -->
-            <!-- 1. SUMMARY CARDS ABOVE THE NOTEBOOK   -->
-            <!-- ===================================== -->
-
+            <!-- إجماليات الرواتب أعلى الـ Notebook -->
             <xpath expr="//sheet/notebook" position="before">
 
                 <div class="mt-3 mb-3"
                      invisible="category_id not in [10, 12, 16]">
 
                     <div class="d-flex align-items-center mb-3">
-                        <span class="fa fa-money fa-lg text-primary me-2"/>
-                        <h3 class="mb-0">ملخص الالتزامات المالية</h3>
+                        <span class="fa fa-chart-pie me-2"
+                              style="color:#635bdb; font-size:20px;"/>
+                        <h3 style="margin:0; color:#34304f;">
+                            ملخص الالتزامات المالية
+                        </h3>
                     </div>
 
                     <div class="row g-3">
 
-                        <!-- Total Amount -->
+                        <!-- إجمالي المبالغ -->
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="card border-0 shadow-sm h-100"
-                                 style="background-color:#EAF2FF;
-                                        border-radius:14px;">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center
-                                                justify-content-between">
-                                        <div>
-                                            <div class="text-muted mb-2">
-                                                إجمالي المبالغ
-                                            </div>
-                                            <h3 class="text-primary mb-0">
-                                                <field name="salary_attachments_total_amount"
-                                                       nolabel="1"
-                                                       readonly="1"
-                                                       widget="float"/>
-                                            </h3>
-                                        </div>
-                                        <span class="fa fa-wallet fa-2x text-primary"/>
-                                    </div>
+                            <div style="
+                                background:linear-gradient(135deg,#263b73,#4169a8);
+                                border-radius:14px;
+                                padding:18px;
+                                color:white;
+                                min-height:112px;
+                                box-shadow:0 4px 12px rgba(38,59,115,.16);
+                            ">
+                                <div style="font-size:13px; opacity:.9;">
+                                    إجمالي المبالغ
+                                </div>
+                                <div style="font-size:24px; font-weight:700;
+                                            margin-top:10px;">
+                                    <field name="salary_attachments_total_amount"
+                                           nolabel="1"
+                                           widget="float"/>
+                                </div>
+                                <div style="font-size:12px; opacity:.8;">
+                                    Total Amount
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Monthly Amount -->
+                        <!-- الخصم الشهري -->
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="card border-0 shadow-sm h-100"
-                                 style="background-color:#FFF4E5;
-                                        border-radius:14px;">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center
-                                                justify-content-between">
-                                        <div>
-                                            <div class="text-muted mb-2">
-                                                الخصم الشهري
-                                            </div>
-                                            <h3 class="text-warning mb-0">
-                                                <field name="salary_attachments_monthly_amount"
-                                                       nolabel="1"
-                                                       readonly="1"
-                                                       widget="float"/>
-                                            </h3>
-                                        </div>
-                                        <span class="fa fa-calendar-check-o fa-2x text-warning"/>
-                                    </div>
+                            <div style="
+                                background:linear-gradient(135deg,#087f8c,#19a7a0);
+                                border-radius:14px;
+                                padding:18px;
+                                color:white;
+                                min-height:112px;
+                                box-shadow:0 4px 12px rgba(8,127,140,.16);
+                            ">
+                                <div style="font-size:13px; opacity:.9;">
+                                    إجمالي الخصم الشهري
+                                </div>
+                                <div style="font-size:24px; font-weight:700;
+                                            margin-top:10px;">
+                                    <field name="salary_attachments_monthly_amount"
+                                           nolabel="1"
+                                           widget="float"/>
+                                </div>
+                                <div style="font-size:12px; opacity:.8;">
+                                    Monthly Deduction
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Paid Amount -->
+                        <!-- المدفوع -->
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="card border-0 shadow-sm h-100"
-                                 style="background-color:#E8F8EF;
-                                        border-radius:14px;">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center
-                                                justify-content-between">
-                                        <div>
-                                            <div class="text-muted mb-2">
-                                                إجمالي المدفوع
-                                            </div>
-                                            <h3 class="text-success mb-0">
-                                                <field name="salary_attachments_paid_amount"
-                                                       nolabel="1"
-                                                       readonly="1"
-                                                       widget="float"/>
-                                            </h3>
-                                        </div>
-                                        <span class="fa fa-check-circle fa-2x text-success"/>
-                                    </div>
+                            <div style="
+                                background:linear-gradient(135deg,#167447,#27a66b);
+                                border-radius:14px;
+                                padding:18px;
+                                color:white;
+                                min-height:112px;
+                                box-shadow:0 4px 12px rgba(22,116,71,.16);
+                            ">
+                                <div style="font-size:13px; opacity:.9;">
+                                    إجمالي المدفوع
+                                </div>
+                                <div style="font-size:24px; font-weight:700;
+                                            margin-top:10px;">
+                                    <field name="salary_attachments_paid_amount"
+                                           nolabel="1"
+                                           widget="float"/>
+                                </div>
+                                <div style="font-size:12px; opacity:.8;">
+                                    Paid Amount
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Remaining Amount -->
+                        <!-- المتبقي -->
                         <div class="col-12 col-md-6 col-xl-3">
-                            <div class="card border-0 shadow-sm h-100"
-                                 style="background-color:#FCEBEC;
-                                        border-radius:14px;">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center
-                                                justify-content-between">
-                                        <div>
-                                            <div class="text-muted mb-2">
-                                                إجمالي المتبقي
-                                            </div>
-                                            <h3 class="text-danger mb-0">
-                                                <field name="salary_attachments_remaining_amount"
-                                                       nolabel="1"
-                                                       readonly="1"
-                                                       widget="float"/>
-                                            </h3>
-                                        </div>
-                                        <span class="fa fa-hourglass-half fa-2x text-danger"/>
-                                    </div>
+                            <div style="
+                                background:linear-gradient(135deg,#a34c16,#e18a32);
+                                border-radius:14px;
+                                padding:18px;
+                                color:white;
+                                min-height:112px;
+                                box-shadow:0 4px 12px rgba(163,76,22,.16);
+                            ">
+                                <div style="font-size:13px; opacity:.9;">
+                                    إجمالي المتبقي
+                                </div>
+                                <div style="font-size:24px; font-weight:700;
+                                            margin-top:10px;">
+                                    <field name="salary_attachments_remaining_amount"
+                                           nolabel="1"
+                                           widget="float"/>
+                                </div>
+                                <div style="font-size:12px; opacity:.8;">
+                                    Remaining Amount
                                 </div>
                             </div>
                         </div>
@@ -131,20 +130,25 @@
 
             </xpath>
 
-
-            <!-- ===================================== -->
-            <!-- 2. DETAILS TAB                        -->
-            <!-- ===================================== -->
-
+            <!-- التفاصيل في Tab مستقل -->
             <xpath expr="//sheet/notebook" position="inside">
 
-                <page string="Salary Attachments"
-                      name="salary_attachments"
+                <page string="الالتزامات المالية"
+                      name="salary_attachments_tab"
                       invisible="category_id not in [10, 12, 16]">
 
                     <div class="d-flex align-items-center mb-3">
-                        <span class="fa fa-list-alt fa-lg text-primary me-2"/>
-                        <h3 class="mb-0">تفاصيل مرفقات الراتب</h3>
+                        <span class="fa fa-file-invoice-dollar me-2"
+                              style="color:#087f8c; font-size:20px;"/>
+                        <h3 style="margin:0; color:#34304f;">
+                            تفاصيل السلف والخصومات
+                        </h3>
+                    </div>
+
+                    <div class="alert alert-info"
+                         role="alert">
+                        <i class="fa fa-info-circle me-2"/>
+                        البيانات المعروضة مرتبطة بموظف صاحب طلب الموافقة.
                     </div>
 
                     <field name="salary_attachment_ids"
@@ -155,33 +159,36 @@
                               edit="0"
                               delete="0"
                               decoration-success="remaining_amount == 0"
-                              decoration-warning="remaining_amount &gt; 0"
-                              decoration-danger="state == 'close'">
+                              decoration-warning="remaining_amount &gt; 0">
 
                             <field name="display_name"
-                                   string="اسم الالتزام"/>
+                                   string="البيان"/>
 
                             <field name="total_amount"
                                    string="المبلغ الإجمالي"
-                                   widget="float"/>
+                                   sum="الإجمالي"/>
 
                             <field name="state"
                                    string="الحالة"
                                    widget="badge"
-                                   decoration-success="state == 'close'"
-                                   decoration-warning="state == 'open'"/>
+                                   decoration-success="state == 'open'"
+                                   decoration-info="state == 'close'"
+                                   decoration-warning="state == 'pending'"/>
 
                             <field name="monthly_amount"
-                                   string="الخصم الشهري"/>
+                                   string="الخصم الشهري"
+                                   sum="إجمالي الخصم"/>
 
                             <field name="paid_amount"
                                    string="المبلغ المدفوع"
-                                   widget="float"
+                                   sum="إجمالي المدفوع"
+                                   widget="badge"
                                    decoration-success="paid_amount &gt; 0"/>
 
                             <field name="remaining_amount"
                                    string="المتبقي"
-                                   widget="float"
+                                   sum="إجمالي المتبقي"
+                                   widget="badge"
                                    decoration-danger="remaining_amount &gt; 0"
                                    decoration-success="remaining_amount == 0"/>
 
@@ -195,5 +202,4 @@
 
         </field>
     </record>
-
 </odoo>
