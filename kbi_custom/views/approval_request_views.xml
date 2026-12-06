@@ -9,7 +9,7 @@
 
                 <page string="Salary Attachments"
                       name="salary_attachments"
-                      invisible="id not in [10, 12, 16]">
+                      invisible="category_id not in [10, 12, 16]">
 
                     <field name="salary_attachment_ids"
                            nolabel="1"
