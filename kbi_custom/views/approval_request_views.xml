@@ -1,57 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+
     <record id="approval_request_salary_attachment_view" model="ir.ui.view">
         <field name="name">approval.request.salary.attachment.view</field>
         <field name="model">approval.request</field>
+
+        <!-- استخدمنا فورم طلب الموافقة الأصلي -->
         <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+
         <field name="arch" type="xml">
 
-            <xpath expr="//page[.//field[@name='approver_ids']]" position="after">
+            <!-- ===================================== -->
+            <!-- 1. SUMMARY CARDS ABOVE THE NOTEBOOK   -->
+            <!-- ===================================== -->
 
-                <page string="Employee Loans /سلف الموظف"
+            <xpath expr="//sheet/notebook" position="before">
+
+                <div class="mt-3 mb-3"
+                     invisible="category_id not in [10, 12, 16]">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fa fa-money fa-lg text-primary me-2"/>
+                        <h3 class="mb-0">ملخص الالتزامات المالية</h3>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <!-- Total Amount -->
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm h-100"
+                                 style="background-color:#EAF2FF;
+                                        border-radius:14px;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center
+                                                justify-content-between">
+                                        <div>
+                                            <div class="text-muted mb-2">
+                                                إجمالي المبالغ
+                                            </div>
+                                            <h3 class="text-primary mb-0">
+                                                <field name="salary_attachments_total_amount"
+                                                       nolabel="1"
+                                                       readonly="1"
+                                                       widget="float"/>
+                                            </h3>
+                                        </div>
+                                        <span class="fa fa-wallet fa-2x text-primary"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Amount -->
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm h-100"
+                                 style="background-color:#FFF4E5;
+                                        border-radius:14px;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center
+                                                justify-content-between">
+                                        <div>
+                                            <div class="text-muted mb-2">
+                                                الخصم الشهري
+                                            </div>
+                                            <h3 class="text-warning mb-0">
+                                                <field name="salary_attachments_monthly_amount"
+                                                       nolabel="1"
+                                                       readonly="1"
+                                                       widget="float"/>
+                                            </h3>
+                                        </div>
+                                        <span class="fa fa-calendar-check-o fa-2x text-warning"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paid Amount -->
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm h-100"
+                                 style="background-color:#E8F8EF;
+                                        border-radius:14px;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center
+                                                justify-content-between">
+                                        <div>
+                                            <div class="text-muted mb-2">
+                                                إجمالي المدفوع
+                                            </div>
+                                            <h3 class="text-success mb-0">
+                                                <field name="salary_attachments_paid_amount"
+                                                       nolabel="1"
+                                                       readonly="1"
+                                                       widget="float"/>
+                                            </h3>
+                                        </div>
+                                        <span class="fa fa-check-circle fa-2x text-success"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Remaining Amount -->
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm h-100"
+                                 style="background-color:#FCEBEC;
+                                        border-radius:14px;">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center
+                                                justify-content-between">
+                                        <div>
+                                            <div class="text-muted mb-2">
+                                                إجمالي المتبقي
+                                            </div>
+                                            <h3 class="text-danger mb-0">
+                                                <field name="salary_attachments_remaining_amount"
+                                                       nolabel="1"
+                                                       readonly="1"
+                                                       widget="float"/>
+                                            </h3>
+                                        </div>
+                                        <span class="fa fa-hourglass-half fa-2x text-danger"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </xpath>
+
+
+            <!-- ===================================== -->
+            <!-- 2. DETAILS TAB                        -->
+            <!-- ===================================== -->
+
+            <xpath expr="//sheet/notebook" position="inside">
+
+                <page string="Salary Attachments"
                       name="salary_attachments"
                       invisible="category_id not in [10, 12, 16]">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fa fa-list-alt fa-lg text-primary me-2"/>
+                        <h3 class="mb-0">تفاصيل مرفقات الراتب</h3>
+                    </div>
 
                     <field name="salary_attachment_ids"
                            nolabel="1"
                            readonly="1">
-<list create="0" edit="0" delete="0">
 
-    <field name="display_name"/>
+                        <list create="0"
+                              edit="0"
+                              delete="0"
+                              decoration-success="remaining_amount == 0"
+                              decoration-warning="remaining_amount &gt; 0"
+                              decoration-danger="state == 'close'">
 
-    <field name="total_amount"
-           string="الإجمالي"
-           sum="إجمالي المبالغ"
-           decoration-primary="total_amount > 0"/>
+                            <field name="display_name"
+                                   string="اسم الالتزام"/>
 
-    <field name="state"
-           decoration-warning="state == 'open'"
-           decoration-success="state == 'close'"/>
+                            <field name="total_amount"
+                                   string="المبلغ الإجمالي"
+                                   widget="float"/>
 
-    <field name="monthly_amount"
-           string="الخصم الشهري"
-           sum="إجمالي الخصم الشهري"
-           decoration-info="1"/>
+                            <field name="state"
+                                   string="الحالة"
+                                   widget="badge"
+                                   decoration-success="state == 'close'"
+                                   decoration-warning="state == 'open'"/>
 
-    <field name="paid_amount"
-           widget="badge"
-           sum="إجمالي المدفوع"
-           decoration-success="paid_amount > 0"/>
+                            <field name="monthly_amount"
+                                   string="الخصم الشهري"/>
 
-    <field name="remaining_amount"
-           widget="badge"
-           sum="إجمالي المتبقي"
-           decoration-danger="remaining_amount > 0"/>
+                            <field name="paid_amount"
+                                   string="المبلغ المدفوع"
+                                   widget="float"
+                                   decoration-success="paid_amount &gt; 0"/>
 
-</list>
+                            <field name="remaining_amount"
+                                   string="المتبقي"
+                                   widget="float"
+                                   decoration-danger="remaining_amount &gt; 0"
+                                   decoration-success="remaining_amount == 0"/>
 
-                        <!-- <list create="0" edit="0" delete="0" >
-                           <field name="display_name"/>
-                           <field name="total_amount" string="الإجمالي"  decoration-primary="monthly_amount > 0"/>
-                          <field name="state" decoration-warning="state == 'open'" decoration-success="state == 'close'" />
-                            <field name="monthly_amount" string="الخصم الشهري" decoration-info="1"/>
-                          <field name="paid_amount" widget="badge" decoration-success="monthly_amount > 0"/>
-                         <field name="remaining_amount" widget="badge" decoration-danger="remaining_amount > 0"/>
-                       </list> -->
+                        </list>
 
                     </field>
 
@@ -61,4 +195,5 @@
 
         </field>
     </record>
+
 </odoo>

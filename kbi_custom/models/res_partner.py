@@ -1473,10 +1473,58 @@ class ApprovalRequest ( models.Model ) :
 
     start_working_date = fields.Date( string='Start Working Date',   compute='_compute_employee_details',  store=True, )
 
-    salary_attachment_ids = fields.Many2many (
-        'hr.salary.attachment' ,
-        string='Salary Attachments' ,
-        compute='_compute_salary_attachment_ids' , )
+    salary_attachment_ids = fields.Many2many(
+        comodel_name="hr.salary.attachment",
+        string="Salary Attachments",
+        compute="_compute_salary_attachments",
+        readonly=True,
+    )
+
+    salary_attachments_total_amount = fields.Float(
+        string="إجمالي المبالغ",
+        compute="_compute_salary_attachment_totals",
+        readonly=True,
+    )
+
+    salary_attachments_monthly_amount = fields.Float(
+        string="إجمالي الخصم الشهري",
+        compute="_compute_salary_attachment_totals",
+        readonly=True,
+    )
+
+    salary_attachments_paid_amount = fields.Float(
+        string="إجمالي المدفوع",
+        compute="_compute_salary_attachment_totals",
+        readonly=True,
+    )
+
+    salary_attachments_remaining_amount = fields.Float(
+        string="إجمالي المتبقي",
+        compute="_compute_salary_attachment_totals",
+        readonly=True,
+    )
+
+    @api.depends(
+        "request_owner_employee_id",
+        "category_id",
+    )
+    def _compute_salary_attachments(self):
+        Attachment = self.env["hr.salary.attachment"]
+
+        for request in self:
+            request.salary_attachment_ids = False
+
+            employee = request.request_owner_employee_id
+
+            if (
+                employee
+                and request.category_id
+                and request.category_id.id in SALARY_ATTACHMENT_CATEGORY_IDS
+            ):
+                attachments = Attachment.search([
+                    ("employee_ids", "in", employee.id),
+                ])
+                request.salary_attachment_ids = attachments
 
     @api.depends (
         'request_owner_employee_id' ,
@@ -1589,19 +1637,32 @@ class ApprovalRequest ( models.Model ) :
         }
 
     ### get all loans of employee
-    @api.depends ( 'request_owner_employee_id' )
-    def _compute_salary_attachment_ids(self) :
-        Attachment = self.env['hr.salary.attachment']
-
+    @api.depends (
+        "salary_attachment_ids" ,
+        "salary_attachment_ids.total_amount" ,
+        "salary_attachment_ids.monthly_amount" ,
+        "salary_attachment_ids.paid_amount" ,
+        "salary_attachment_ids.remaining_amount" ,
+    )
+    def _compute_salary_attachment_totals(self) :
         for request in self :
-            if request.category_id.id in [10 , 12 , 16] and request.request_owner_employee_id :
-                request.salary_attachment_ids = Attachment.search ( [
-                    ('employee_ids' , 'in' , request.request_owner_employee_id.id) ,
-                ] )
-            else :
-                request.salary_attachment_ids = False
+            attachments = request.salary_attachment_ids
 
+            request.salary_attachments_total_amount = sum (
+                attachments.mapped ( "total_amount" )
+            )
 
+            request.salary_attachments_monthly_amount = sum (
+                attachments.mapped ( "monthly_amount" )
+            )
+
+            request.salary_attachments_paid_amount = sum (
+                attachments.mapped ( "paid_amount" )
+            )
+
+            request.salary_attachments_remaining_amount = sum (
+                attachments.mapped ( "remaining_amount" )
+            )
 
     @api.depends ( 'date_start' , 'date_end' , 'amount' )
     def _compute_loan_details(self) :
