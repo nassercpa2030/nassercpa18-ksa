@@ -17,8 +17,10 @@
 
                         <list create="0" edit="0" delete="0">
                            <field name="display_name"/>
+                           <field name="total_amount" string="الإجمالي"  decoration-info="monthly_amount > 0"/>
                           <field name="state" decoration-warning="state == 'open'"/>
-                          <field name="paid_amount" widget="badge" decoration-success="paid_amount > 0"/>
+                            <field name="monthly_amount" string="الإجمالي" style="color:green;"/>
+                          <field name="paid_amount" widget="badge" decoration-primary="monthly_amount > 0"/>
                          <field name="remaining_amount" widget="badge" decoration-danger="remaining_amount > 0"/>
                        </list>
 
