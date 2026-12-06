@@ -9,3 +9,4 @@ from . import res_config_settings
 from . import res_partner
 from . import sale_order
 from . import analytic_profit_loss
+from . import leave_reset_wizard

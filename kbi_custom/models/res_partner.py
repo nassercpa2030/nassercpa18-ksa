@@ -630,8 +630,21 @@ class Recruiter ( models.Model ) :
                 'active_vacances' ,
             ] )
 
-        return True
 
+        return {
+            'type' : 'ir.actions.act_window' ,
+            'name' : '💼استلام العمل بعد الإجازة' ,
+            'res_model' : 'leave.reset.wizard' ,
+            'view_mode' : 'form' ,
+            'view_id' : self.env.ref (
+                'kbi_custom.view_leave_reset_wizard_form'
+            ).id ,
+            'target' : 'new' ,
+            'context' : {
+                'default_employee_ids' : [(6 , 0 , self.ids)] ,
+            } ,
+        }
+        # return True
         # {
         #     'type' : 'ir.actions.act_window' ,
         #     'name' : 'Leave Allocations' ,
