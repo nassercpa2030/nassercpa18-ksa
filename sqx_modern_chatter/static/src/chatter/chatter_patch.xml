@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+        <xpath expr="//button[@title='Search Messages']" position="attributes">
+            <attribute name="t-att-class">{ 'active': state.sqxFilterOpen, 'text-primary': sqxActiveFilterCount }</attribute>
+            <attribute name="t-att-disabled">!state.thread.id or !state.thread.hasReadAccess</attribute>
+        </xpath>
+        <xpath expr="//button[@title='Search Messages']" position="inside">
+            <span t-if="sqxActiveFilterCount" class="o-sqx-Chatter-filterCount badge rounded-pill text-bg-primary"
+                  t-esc="sqxActiveFilterCount"/>
+        </xpath>
+        <xpath expr="//button[@title='Search Messages']" position="after">
+            <Dropdown position="'bottom-end'" menuClass="'o-sqx-ChatterOptions-menu'">
+                <button class="btn btn-link text-action px-2 o-sqx-Chatter-options" aria-label="Chatter options" title="Chatter options">
+                    <i class="fa fa-sliders" role="img"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="dropdown-header">Position</div>
+                    <DropdownItem t-foreach="sqxPositions" t-as="position" t-key="position.id"
+                                  onSelected="() => this.sqxSetPosition(position.id)" attrs="{ name: 'position_' + position.id }">
+                        <i class="fa fa-fw me-1" t-att-class="sqxPrefs.position === position.id ? 'fa-dot-circle-o' : 'fa-circle-o'" role="img"/>
+                        <t t-esc="position.label"/>
+                    </DropdownItem>
+                    <div class="dropdown-divider"/>
+                    <DropdownItem onSelected.bind="sqxToggleHideLogs" attrs="{ name: 'hide_logs' }">
+                        <i class="fa fa-fw me-1" t-att-class="sqxPrefs.hideLogs ? 'fa-check-square-o' : 'fa-square-o'" role="img"/>
+                        Hide system logs
+                    </DropdownItem>
+                    <DropdownItem onSelected.bind="sqxToggleThreads" attrs="{ name: 'threads' }">
+                        <i class="fa fa-fw me-1" t-att-class="sqxPrefs.threaded ? 'fa-check-square-o' : 'fa-square-o'" role="img"/>
+                        Replies below their message
+                    </DropdownItem>
+                    <DropdownItem onSelected.bind="sqxToggleOrder" attrs="{ name: 'oldest_first' }">
+                        <i class="fa fa-fw me-1" t-att-class="sqxPrefs.oldestFirst ? 'fa-check-square-o' : 'fa-square-o'" role="img"/>
+                        Oldest messages first
+                    </DropdownItem>
+                    <div class="dropdown-divider"/>
+                    <DropdownItem onSelected.bind="sqxToggleFullscreen" attrs="{ name: 'fullscreen' }">
+                        <i class="fa fa-fw me-1" t-att-class="state.sqxFullscreen ? 'fa-compress' : 'fa-expand'" role="img"/>
+                        <t t-if="state.sqxFullscreen">Exit full screen</t>
+                        <t t-else="">Full screen</t>
+                    </DropdownItem>
+                    <DropdownItem onSelected.bind="sqxToggleCollapsePerRecord" attrs="{ name: 'collapse_per_record' }">
+                        <i class="fa fa-fw me-1" t-att-class="sqxPrefs.collapsePerRecord ? 'fa-check-square-o' : 'fa-square-o'" role="img"/>
+                        Collapse per record
+                    </DropdownItem>
+                    <DropdownItem t-if="props.isChatterAside and sqxPrefs.width" onSelected.bind="sqxResetWidth" attrs="{ name: 'reset_width' }">
+                        <i class="fa fa-fw me-1 fa-arrows-h" role="img"/>
+                        Reset the width
+                    </DropdownItem>
+                    <div class="dropdown-divider"/>
+                    <DropdownItem onSelected.bind="sqxExport" attrs="{ name: 'export' }">
+                        <i class="fa fa-fw me-1 fa-file-excel-o" role="img"/>
+                        Export to CSV
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-Chatter-top')]" position="before">
+            <div t-if="sqxCollapsed" class="o-sqx-Chatter-collapsed d-flex p-2">
+                <button class="btn btn-primary o-sqx-Chatter-expand" title="Show the chatter" t-on-click="sqxExpand">
+                    <i class="fa fa-comments-o" role="img"/>
+                    <span class="o-sqx-Chatter-expandLabel">Show the chatter</span>
+                </button>
+            </div>
+            <div t-if="props.isChatterAside and !sqxCollapsed and !state.sqxFullscreen"
+                 class="o-sqx-Chatter-resizer" title="Drag to resize, double-click to reset"
+                 t-on-pointerdown="sqxStartResize" t-on-dblclick="sqxResetWidth"/>
+        </xpath>
+        <xpath expr="//Composer" position="attributes">
+            <attribute name="messageToReplyTo">sqxMessageToReplyTo</attribute>
+        </xpath>
+        <xpath expr="//Thread" position="attributes">
+            <attribute name="order">sqxThreadOrder</attribute>
+            <attribute name="t-key">state.thread.localId + '-' + sqxThreadOrder</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-Chatter-topbar')]" position="inside">
+            <button t-if="sqxCanCollapse" class="btn btn-link text-action px-2 o-sqx-Chatter-collapse"
+                    aria-label="Hide the chatter" title="Hide the chatter" t-on-click="sqxCollapse">
+                <i class="fa" t-att-class="props.isChatterAside ? 'fa-angle-double-right' : 'fa-angle-double-down'" role="img"/>
+            </button>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-Chatter-topbar')]" position="after">
+            <SqxChatterFilterBar t-if="state.thread.id and state.thread.hasReadAccess"
+                                 t-key="state.thread.localId"
+                                 thread="state.thread"
+                                 filters="messageSearch.sqxFilters"
+                                 searchTerm="messageSearch.searchTerm"
+                                 expanded="state.sqxFilterOpen"
+                                 onApply.bind="sqxApplyFilters"
+                                 onSearch.bind="sqxSearch"
+                                 onClose.bind="sqxCloseSearchBar"/>
+        </xpath>
+        <xpath expr="//t[@t-if='scheduledMessages.length']" position="before">
+            <t t-if="sqxPinnedMessages.length and !messageSearch.searching and !messageSearch.searched">
+                <t t-call="sqx_modern_chatter.PinnedMessagesList"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[hasclass('o-mail-AttachmentBox')]//FileUploader" position="after">
+            <button t-if="attachments.length > 1" class="btn btn-link o-sqx-Chatter-downloadAll" type="button" t-on-click="sqxDownloadAll">
+                <i class="fa fa-download"/>
+                Download all
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="sqx_modern_chatter.PinnedMessagesList">
+        <div class="o-sqx-PinnedMessagesList">
+            <div class="d-flex pt-2 cursor-pointer fw-bolder" t-on-click="sqxTogglePinned">
+                <hr class="flex-grow-1 fs-3"/>
+                <div class="d-flex align-items-center px-3">
+                    <i class="fa fa-fw" t-att-class="state.sqxShowPinned ? 'fa-caret-down' : 'fa-caret-right'"/>
+                    Pinned Messages
+                    <span t-if="!state.sqxShowPinned" class="badge rounded-pill ms-2 text-bg-primary" t-esc="sqxPinnedMessages.length"/>
+                </div>
+                <hr class="flex-grow-1 fe-3"/>
+            </div>
+            <div t-if="state.sqxShowPinned" class="px-1">
+                <MessageCardList messages="sqxPinnedMessages" thread="state.thread" mode="'pin'" showEmpty="false"/>
+            </div>
+        </div>
+    </t>
+
+</templates>
