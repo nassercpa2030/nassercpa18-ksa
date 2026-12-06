@@ -16,3 +16,4 @@ access_kbi_custom_account_payment_sale,kbi_custom.account_payment_sale,model_acc
 access_kbi_analytic_profit_loss_wizard,kbi.analytic.profit.loss.wizard,model_kbi_analytic_profit_loss_wizard,base.group_user,1,1,1,1
 access_kbi_analytic_profit_loss_line,kbi.analytic.profit.loss.line,model_kbi_analytic_profit_loss_line,base.group_user,1,1,1,1
 access_employee_leave_wizard_user,employee.leave.wizard user,model_employee_leave_wizard,base.group_user,1,1,1,1
+access_leave_reset_wizard_user,leave.reset.wizard user,model_leave_reset_wizard,,1,1,1,1
