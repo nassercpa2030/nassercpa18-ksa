@@ -1529,12 +1529,11 @@ class ApprovalRequest ( models.Model ) :
             request.salary_attachment_ids = attachments
 
 
-@api.depends (
+    @api.depends (
         'request_owner_employee_id' ,
         'request_owner_employee_id.name' ,
         'request_owner_employee_id.identification_id' ,
-        'request_owner_employee_id.start_working_date' ,
-    )
+        'request_owner_employee_id.start_working_date' ,)
     def _compute_employee_details(self) :
         for record in self :
             employee = record.request_owner_employee_id[:1]
