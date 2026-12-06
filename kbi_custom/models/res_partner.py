@@ -427,7 +427,7 @@ class SalaryAttachements ( models.Model ) :
             amount = 0
 
             paid_slips = rec.payslip_ids.filtered (
-                lambda p : p.state == 'paid'
+                lambda p : p.state in [('paid'),('done')]
             )
             # not_paid_slips = rec.payslip_ids.filtered(
             #     lambda p: p.state not in ['paid','cancel']
