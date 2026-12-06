@@ -1473,6 +1473,11 @@ class ApprovalRequest ( models.Model ) :
 
     start_working_date = fields.Date( string='Start Working Date',   compute='_compute_employee_details',  store=True, )
 
+    salary_attachment_ids = fields.Many2many (
+        'hr.salary.attachment' ,
+        string='Salary Attachments' ,
+        compute='_compute_salary_attachment_ids' , )
+
     @api.depends (
         'request_owner_employee_id' ,
         'request_owner_employee_id.name' ,
@@ -1582,6 +1587,21 @@ class ApprovalRequest ( models.Model ) :
                 } ,
             }
         }
+
+    ### get all loans of employee
+    @api.depends ( 'request_owner_employee_id' )
+    def _compute_salary_attachment_ids(self) :
+        Attachment = self.env['hr.salary.attachment']
+
+        for request in self :
+            if request.id in [10 , 12 , 16] and request.request_owner_employee_id :
+                request.salary_attachment_ids = Attachment.search ( [
+                    ('employee_ids' , 'in' , request.request_owner_employee_id.id) ,
+                ] )
+            else :
+                request.salary_attachment_ids = False
+
+
 
     @api.depends ( 'date_start' , 'date_end' , 'amount' )
     def _compute_loan_details(self) :
