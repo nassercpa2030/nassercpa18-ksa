@@ -11,10 +11,13 @@ class LeaveResetWizard(models.TransientModel):
     )
 
     def action_yes(self):
-        self.employee_ids.write({
-            'used_vacance_days': 0.0,
-        })
+        self.ensure_one()
+
+        self.employee_ids.action_process_leave_allocation_after_confirmation()
+
         return {'type': 'ir.actions.act_window_close'}
 
     def action_no(self):
+
+        #Close without doing Anything
         return {'type': 'ir.actions.act_window_close'}

@@ -539,17 +539,32 @@ class Recruiter ( models.Model ) :
     ### create allocation for employee ###
 
     def action_create_leave_allocation(self) :
+        return {
+            'type' : 'ir.actions.act_window' ,
+            'name' : '💼 استلام العمل بعد الإجازة' ,
+            'res_model' : 'leave.reset.wizard' ,
+            'view_mode' : 'form' ,
+            'view_id' : self.env.ref (
+                'kbi_custom.view_leave_reset_wizard_form'
+            ).id ,
+            'target' : 'new' ,
+            'context' : {
+                'default_employee_ids' : [(6 , 0 , self.ids)] ,
+            } ,
+        }
+
+    def action_process_leave_allocation_after_confirmation(self) :
         Allocation = self.env['hr.leave.allocation']
         today = fields.Date.context_today ( self )
 
         for employee in self :
+
             if employee.leave_allocation_count > 0 :
                 raise UserError (
                     f"تم إنشاء مخصصات الإجازة للموظف {employee.name} بالفعل."
                 )
 
-            # contract = employee.contract_id
-            contract = employee.env['hr.contract'].search ( [
+            contract = self.env['hr.contract'].search ( [
                 ('employee_id' , '=' , employee.id) ,
                 ('state' , '=' , 'open') ,
                 '|' ,
@@ -558,18 +573,21 @@ class Recruiter ( models.Model ) :
             ] , limit=1 , order='date_start desc' )
 
             if not contract :
-                raise UserError ( _ (
-                    'لا يوجد عقد حالي وساري للموظف %s.'
-                ) % employee.name )
-            # if not contract :
-            #     raise UserError ( "لا يوجد عقد مرتبط بالموظف." )
+                raise UserError (
+                    _ ( 'لا يوجد عقد حالي وساري للموظف %s.' ) % employee.name
+                )
 
             if not contract.leave_accrual_plan_id :
-                raise UserError ( "يجب تحديد خطة استحقاق الإجازة في العقد." )
+                raise UserError (
+                    "يجب تحديد خطة استحقاق الإجازة في العقد."
+                )
 
             start_date = employee.resumption_work_after_leave
+
             if not start_date :
-                raise UserError ( "يجب تحديد تاريخ استلام العمل بعد الإجازة." )
+                raise UserError (
+                    "يجب تحديد تاريخ استلام العمل بعد الإجازة."
+                )
 
             if start_date > today :
                 raise UserError (
@@ -577,6 +595,7 @@ class Recruiter ( models.Model ) :
                 )
 
             leave_type = self.env['hr.leave.type'].browse ( 1 ).exists ()
+
             if not leave_type :
                 raise UserError (
                     "نوع الإجازة بالرقم ID = 1 (Paid Time Off) غير موجود."
@@ -590,7 +609,6 @@ class Recruiter ( models.Model ) :
                 'accrual_plan_id' : contract.leave_accrual_plan_id.id ,
                 'date_from' : start_date ,
                 'number_of_days' : 0.0 ,
-                # 'allocation_days' : 0.0 ,
             } )
 
             allocation.update (
@@ -619,6 +637,11 @@ class Recruiter ( models.Model ) :
                     f"الحالة الحالية: {allocation.state}"
                 )
 
+            # تصفير رصيد الإجازات المستخدمة بعد نجاح العملية
+            employee.write ( {
+                'used_vacance_days' : 0.0 ,
+            } )
+
             allocation.invalidate_recordset ()
 
             employee.invalidate_recordset ( [
@@ -630,20 +653,114 @@ class Recruiter ( models.Model ) :
                 'active_vacances' ,
             ] )
 
+        return True
 
-        return {
-            'type' : 'ir.actions.act_window' ,
-            'name' : '💼استلام العمل بعد الإجازة' ,
-            'res_model' : 'leave.reset.wizard' ,
-            'view_mode' : 'form' ,
-            'view_id' : self.env.ref (
-                'kbi_custom.view_leave_reset_wizard_form'
-            ).id ,
-            'target' : 'new' ,
-            'context' : {
-                'default_employee_ids' : [(6 , 0 , self.ids)] ,
-            } ,
-        }
+    # def action_create_leave_allocation(self) :
+    #     Allocation = self.env['hr.leave.allocation']
+    #     today = fields.Date.context_today ( self )
+    #
+    #     for employee in self :
+    #         if employee.leave_allocation_count > 0 :
+    #             raise UserError (
+    #                 f"تم إنشاء مخصصات الإجازة للموظف {employee.name} بالفعل."
+    #             )
+    #
+    #         # contract = employee.contract_id
+    #         contract = employee.env['hr.contract'].search ( [
+    #             ('employee_id' , '=' , employee.id) ,
+    #             ('state' , '=' , 'open') ,
+    #             '|' ,
+    #             ('date_end' , '=' , False) ,
+    #             ('date_end' , '>=' , fields.Date.today ()) ,
+    #         ] , limit=1 , order='date_start desc' )
+    #
+    #         if not contract :
+    #             raise UserError ( _ (
+    #                 'لا يوجد عقد حالي وساري للموظف %s.'
+    #             ) % employee.name )
+    #         # if not contract :
+    #         #     raise UserError ( "لا يوجد عقد مرتبط بالموظف." )
+    #
+    #         if not contract.leave_accrual_plan_id :
+    #             raise UserError ( "يجب تحديد خطة استحقاق الإجازة في العقد." )
+    #
+    #         start_date = employee.resumption_work_after_leave
+    #         if not start_date :
+    #             raise UserError ( "يجب تحديد تاريخ استلام العمل بعد الإجازة." )
+    #
+    #         if start_date > today :
+    #             raise UserError (
+    #                 "تاريخ استلام العمل بعد الإجازة لا يمكن أن يكون في المستقبل."
+    #             )
+    #
+    #         leave_type = self.env['hr.leave.type'].browse ( 1 ).exists ()
+    #         if not leave_type :
+    #             raise UserError (
+    #                 "نوع الإجازة بالرقم ID = 1 (Paid Time Off) غير موجود."
+    #             )
+    #
+    #         allocation = Allocation.create ( {
+    #             'name' : f'Accrual Allocation - {employee.name}' ,
+    #             'employee_id' : employee.id ,
+    #             'holiday_status_id' : leave_type.id ,
+    #             'allocation_type' : 'accrual' ,
+    #             'accrual_plan_id' : contract.leave_accrual_plan_id.id ,
+    #             'date_from' : start_date ,
+    #             'number_of_days' : 0.0 ,
+    #             # 'allocation_days' : 0.0 ,
+    #         } )
+    #
+    #         allocation.update (
+    #             allocation._get_initialize_accrual_plan_values ( start_date )
+    #         )
+    #
+    #         allocation._process_accrual_plans ( date_to=today )
+    #
+    #         allocation.invalidate_recordset ( [
+    #             'number_of_days' ,
+    #             'number_of_days_display' ,
+    #             'number_of_hours_display' ,
+    #             'nextcall' ,
+    #             'lastcall' ,
+    #         ] )
+    #
+    #         if allocation.state == 'confirm' :
+    #             allocation.action_approve ()
+    #
+    #         if allocation.state == 'validate1' :
+    #             allocation.action_validate ()
+    #
+    #         if allocation.state != 'validate' :
+    #             raise UserError (
+    #                 f"لم يتم اعتماد مخصصات الإجازة للموظف {employee.name}. "
+    #                 f"الحالة الحالية: {allocation.state}"
+    #             )
+    #
+    #         allocation.invalidate_recordset ()
+    #
+    #         employee.invalidate_recordset ( [
+    #             'old_vacance_days' ,
+    #             'allocation_display' ,
+    #             'vacance_days' ,
+    #             'reversed_vacance_days' ,
+    #             'used_vacance_days' ,
+    #             'active_vacances' ,
+    #         ] )
+    #
+    #
+    #     return {
+    #         'type' : 'ir.actions.act_window' ,
+    #         'name' : '💼استلام العمل بعد الإجازة' ,
+    #         'res_model' : 'leave.reset.wizard' ,
+    #         'view_mode' : 'form' ,
+    #         'view_id' : self.env.ref (
+    #             'kbi_custom.view_leave_reset_wizard_form'
+    #         ).id ,
+    #         'target' : 'new' ,
+    #         'context' : {
+    #             'default_employee_ids' : [(6 , 0 , self.ids)] ,
+    #         } ,
+    #     }
         # return True
         # {
         #     'type' : 'ir.actions.act_window' ,
