@@ -48,6 +48,7 @@
         'views/quality_customer_report.xml',
         'views/hr_payslip_line_style.xml',
         'views/leave_reset_wizard.xml',
+        'views/approval_request_views.xml',
         
     ],
     'assets' : {
