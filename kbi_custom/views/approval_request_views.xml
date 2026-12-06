@@ -19,25 +19,28 @@
     <field name="display_name"/>
 
     <field name="total_amount"
-           string="المبلغ الإجمالي"
-           sum="الإجمالي"/>
+           string="الإجمالي"
+           sum="إجمالي المبالغ"
+           decoration-primary="total_amount > 0"/>
 
-    <field name="state"/>
+    <field name="state"
+           decoration-warning="state == 'open'"
+           decoration-success="state == 'close'"/>
 
     <field name="monthly_amount"
            string="الخصم الشهري"
-           sum="إجمالي الخصم"/>
+           sum="إجمالي الخصم الشهري"
+           decoration-info="1"/>
 
     <field name="paid_amount"
-           string="المبلغ المدفوع"
            widget="badge"
-           sum="إجمالي المدفوع"/>
+           sum="إجمالي المدفوع"
+           decoration-success="paid_amount > 0"/>
 
     <field name="remaining_amount"
-           string="المتبقي"
            widget="badge"
            sum="إجمالي المتبقي"
-           invisible="remaining_amount == 0"/>
+           decoration-danger="remaining_amount > 0"/>
 
 </list>
 
