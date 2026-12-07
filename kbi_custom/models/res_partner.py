@@ -1673,7 +1673,6 @@ class ApprovalRequest ( models.Model ) :
         for request in self :
 
             employee = request.request_owner_employee_id
-            
 
             # ==================================
             # 1. Get Active Employee Contract
@@ -1688,22 +1687,24 @@ class ApprovalRequest ( models.Model ) :
                 ] , limit=1 , order='date_start desc' )
 
             # ==================================
-            # 2. Calculate Employee Service Months
+            # Remaining Contract Months
             # ==================================
 
             months = 0
-            
 
             if contract and contract.date_end :
-                delta = relativedelta ( today , contract.date_end )
+                delta = relativedelta ( contract.date_end , today )
 
-                months = max ( 0 , delta.years * 12 + delta.months )
+                months = max (
+                    0 ,
+                    delta.years * 12 + delta.months
+                )
 
             request.emp_months_release = months
             # ===employee payslip === ##
-            payslip = self.env['hr.payslip'].search([ ('employee_id', '=', employee.id), ('state', '=', 'done'),], order='date_to desc', limit=1)
+            payslip = self.env['hr.payslip'].search (
+                [('employee_id' , '=' , employee.id) , ('state' , '=' , 'done') , ] , order='date_to desc' , limit=1 )
             net_wage = payslip.net_wage if payslip else 0.0
-
 
             # ==================================
             # 3. Calculate Loan Distribution
@@ -1751,13 +1752,16 @@ class ApprovalRequest ( models.Model ) :
             # ==================================
             # 6. Check Monthly Loan Limit
             # ==================================
-            request.not_reach_loan_higher_level = ( (request.amount or 0.0) + (request.salary_attachments_remaining_amount or 0.0)) <= (3 * net_wage) if net_wage > 0 else False
+            request.not_reach_loan_higher_level = ((request.amount or 0.0) + (
+                        request.salary_attachments_remaining_amount or 0.0)) <= (
+                                                              3 * net_wage) if net_wage > 0 else False
             request.loan_below_ten_thouthand = ((request.amount or 0.0) <= 10000)
 
             request.not_reach_release_month_level = (
                     request.distribute_loan_on_emr
                     <= request.salary_attachments_monthly_amount
             )
+
     # @api.depends (
     #     "salary_attachment_ids" ,
     #     "salary_attachment_ids.total_amount" ,
@@ -1772,28 +1776,28 @@ class ApprovalRequest ( models.Model ) :
     #         contract = self.env['hr.contract'].search (
     #             [('employee_id' , '=' , employee.id) , ('state' , '=' , 'open') , ] , limit=1 ,
     #             order='date_start desc' )
-    # 
+    #
     #         if contract and contract.date_start :
     #             delta = relativedelta ( today , contract.date_start )
     #             request.emp_months_release = delta.years * 12 + delta.months
-    # 
+    #
     #         request.distribute_loan_on_emr = request.amount / request.emp_months_release
-    # 
+    #
     #         attachments = employee.salary_attachment_ids.filtered (
     #             lambda loan : loan.remaining_amount > 0 ) if employee else self.env["hr.salary.attachment"]
-    # 
+    #
     #         request.salary_attachments_total_amount = sum (
     #             attachments.mapped ( "total_amount" )
     #         )
-    # 
+    #
     #         request.salary_attachments_monthly_amount = sum (
     #             attachments.mapped ( "monthly_amount" )
     #         )
-    # 
+    #
     #         request.salary_attachments_paid_amount = sum (
     #             attachments.mapped ( "paid_amount" )
     #         )
-    # 
+    #
     #         request.salary_attachments_remaining_amount = sum (
     #             attachments.mapped ( "remaining_amount" )
     #         )
