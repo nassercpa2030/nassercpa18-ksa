@@ -1673,6 +1673,7 @@ class ApprovalRequest ( models.Model ) :
         for request in self :
 
             employee = request.request_owner_employee_id
+            
 
             # ==================================
             # 1. Get Active Employee Contract
@@ -1691,6 +1692,7 @@ class ApprovalRequest ( models.Model ) :
             # ==================================
 
             months = 0
+            
 
             if contract and contract.date_start :
                 delta = relativedelta ( today , contract.date_start )
@@ -1698,6 +1700,10 @@ class ApprovalRequest ( models.Model ) :
                 months = max ( 0 , delta.years * 12 + delta.months )
 
             request.emp_months_release = months
+            # ===employee payslip === ##
+            payslip = self.env['hr.payslip'].search([ ('employee_id', '=', employee.id), ('state', '=', 'done'),], order='date_to desc', limit=1)
+            net_wage = payslip.net_wage if payslip else 0.0
+
 
             # ==================================
             # 3. Calculate Loan Distribution
@@ -1745,6 +1751,8 @@ class ApprovalRequest ( models.Model ) :
             # ==================================
             # 6. Check Monthly Loan Limit
             # ==================================
+            request.not_reach_loan_higher_level = ( (request.amount or 0.0) + (request.salary_attachments_remaining_amount or 0.0)) <= (3 * net_wage) if net_wage > 0 else False
+            request.loan_below_ten_thouthand = ((request.amount or 0.0) <= 10000)
 
             request.not_reach_release_month_level = (
                     request.distribute_loan_on_emr
