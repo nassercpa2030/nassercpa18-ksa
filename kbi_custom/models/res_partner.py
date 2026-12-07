@@ -1694,8 +1694,8 @@ class ApprovalRequest ( models.Model ) :
             months = 0
             
 
-            if contract and contract.date_start :
-                delta = relativedelta ( today , contract.date_start )
+            if contract and contract.date_end :
+                delta = relativedelta ( today , contract.date_end )
 
                 months = max ( 0 , delta.years * 12 + delta.months )
 
