@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ywt_hr_analytics_dashboard" model="ir.actions.client">
+        <field name="name">HR Analytics Dashboard</field>
+        <field name="tag">ywt_hr_analytics_dashboard</field>
+    </record>
+</odoo>

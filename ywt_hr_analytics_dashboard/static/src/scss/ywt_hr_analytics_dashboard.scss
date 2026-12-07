@@ -1,0 +1,592 @@
+// Part of YoungWings Technologies. See LICENSE file for full copyright and licensing details.
+
+$ywt-hr-brand: #E30D31;
+$ywt-hr-brand-dark: #B50A27;
+$ywt-hr-navy: #1F3A5F;
+$ywt-hr-good: #0E9F6E;
+$ywt-hr-bad: #E02424;
+$ywt-hr-radius: 12px;
+
+.o_ywt_hr_analytics {
+    // Rendered as .o_content: the action manager gives it the remaining height and it scrolls.
+    overflow-y: auto;
+    padding: 20px 24px 12px;
+    background-color: $o-webclient-background-color;
+
+    // ---------------------------------------------------------------- header
+    .o_ywt_hr_header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+        border-radius: $ywt-hr-radius;
+        background: linear-gradient(120deg, $ywt-hr-brand 0%, $ywt-hr-brand-dark 55%, $ywt-hr-navy 100%);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba($ywt-hr-brand, 0.18);
+
+        h1 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        p {
+            margin: 4px 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .o_ywt_hr_actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+
+            .btn-light {
+                background-color: rgba(255, 255, 255, 0.16);
+                border-color: rgba(255, 255, 255, 0.35);
+                color: #fff;
+
+                &:hover {
+                    background-color: rgba(255, 255, 255, 0.28);
+                }
+            }
+
+            .o_ywt_hr_btn_brand {
+                background-color: #fff;
+                border-color: #fff;
+                color: $ywt-hr-brand;
+                font-weight: 600;
+
+                &:hover {
+                    background-color: #fdf0f2;
+                }
+            }
+        }
+    }
+
+    .o_ywt_hr_btn_brand {
+        background-color: $ywt-hr-brand;
+        border-color: $ywt-hr-brand;
+
+        &:hover {
+            background-color: $ywt-hr-brand-dark;
+            border-color: $ywt-hr-brand-dark;
+        }
+    }
+
+    // --------------------------------------------------------------- filters
+    .o_ywt_hr_filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .o_ywt_hr_filter_group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        background-color: $o-view-background-color;
+
+        .form-select,
+        .form-control {
+            border: none;
+            box-shadow: none;
+            background-color: transparent;
+            min-width: 140px;
+        }
+
+        > .fa {
+            color: $ywt-hr-brand;
+        }
+    }
+
+    .o_ywt_hr_dropdown {
+        position: relative;
+
+        .o_ywt_hr_filter_btn {
+            border: 1px solid $border-color;
+            border-radius: 8px;
+            background-color: $o-view-background-color;
+            padding: 6px 12px;
+
+            .fa-building-o,
+            .fa-sitemap {
+                color: $ywt-hr-brand;
+            }
+        }
+
+        .o_ywt_hr_dropdown_menu {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 240px;
+            padding: 8px;
+            border: 1px solid $border-color;
+            border-radius: 10px;
+            background-color: $o-view-background-color;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+
+            &.o_ywt_hr_dropdown_wide {
+                min-width: 340px;
+            }
+        }
+
+        .o_ywt_hr_dropdown_scroll {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .o_ywt_hr_dropdown_item {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 5px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+
+            &:hover {
+                background-color: rgba($ywt-hr-brand, 0.06);
+            }
+        }
+
+        .o_ywt_hr_dropdown_footer {
+            border-top: 1px solid $border-color;
+            margin-top: 6px;
+            padding-top: 4px;
+            text-align: right;
+        }
+    }
+
+    .o_ywt_hr_badge_restricted {
+        padding: 4px 10px;
+        border-radius: 20px;
+        background-color: rgba($ywt-hr-navy, 0.1);
+        color: $ywt-hr-navy;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    // ------------------------------------------------------------------ tabs
+    .o_ywt_hr_tabs {
+        gap: 4px;
+        margin-bottom: 14px;
+        border-bottom: 2px solid $border-color;
+
+        .nav-link {
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            color: $text-muted;
+            font-weight: 600;
+            padding: 8px 14px;
+
+            &:hover {
+                color: $ywt-hr-brand;
+            }
+
+            &.active {
+                color: $ywt-hr-brand;
+                border-bottom-color: $ywt-hr-brand;
+            }
+        }
+    }
+
+    .o_ywt_hr_body {
+        transition: opacity 0.2s;
+
+        &.o_ywt_hr_refreshing {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+    }
+
+    .o_ywt_hr_loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 320px;
+        color: $ywt-hr-brand;
+
+        p {
+            margin-top: 12px;
+            color: $text-muted;
+        }
+    }
+
+    // ------------------------------------------------------------------ KPIs
+    .o_ywt_hr_kpi {
+        display: flex;
+        gap: 14px;
+        height: 100%;
+        padding: 16px;
+        border: 1px solid $border-color;
+        border-radius: $ywt-hr-radius;
+        background-color: $o-view-background-color;
+        transition: transform 0.15s, box-shadow 0.15s;
+
+        .o_ywt_hr_kpi_icon {
+            display: flex;
+            flex: 0 0 44px;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+            border-radius: 10px;
+            background-color: rgba($ywt-hr-brand, 0.1);
+            color: $ywt-hr-brand;
+            font-size: 1.2rem;
+        }
+
+        .o_ywt_hr_kpi_body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .o_ywt_hr_kpi_label {
+            color: $text-muted;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .o_ywt_hr_kpi_value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .o_ywt_hr_kpi_sub {
+            color: $text-muted;
+            font-size: 0.78rem;
+        }
+    }
+
+    .o_ywt_hr_kpi_attrition_rate .o_ywt_hr_kpi_icon,
+    .o_ywt_hr_kpi_leavers .o_ywt_hr_kpi_icon {
+        background-color: rgba($ywt-hr-navy, 0.1);
+        color: $ywt-hr-navy;
+    }
+
+    .o_ywt_hr_delta {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: $text-muted;
+
+        &.o_ywt_hr_delta_good {
+            color: $ywt-hr-good;
+        }
+
+        &.o_ywt_hr_delta_bad {
+            color: $ywt-hr-bad;
+        }
+    }
+
+    .o_ywt_hr_clickable {
+        cursor: pointer;
+
+        &.o_ywt_hr_kpi:hover,
+        &.o_ywt_hr_stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            border-color: rgba($ywt-hr-brand, 0.4);
+        }
+    }
+
+    .o_ywt_hr_stat {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 14px 16px;
+        border: 1px solid $border-color;
+        border-left: 4px solid $ywt-hr-brand;
+        border-radius: $ywt-hr-radius;
+        background-color: $o-view-background-color;
+        transition: transform 0.15s, box-shadow 0.15s;
+
+        .o_ywt_hr_stat_label {
+            color: $text-muted;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .o_ywt_hr_stat_value {
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .o_ywt_hr_stat_sub {
+            color: $text-muted;
+            font-size: 0.78rem;
+        }
+    }
+
+    // ----------------------------------------------------------------- cards
+    .o_ywt_hr_card {
+        padding: 16px;
+        border: 1px solid $border-color;
+        border-radius: $ywt-hr-radius;
+        background-color: $o-view-background-color;
+
+        .o_ywt_hr_card_header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 12px;
+
+            h3 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 700;
+
+                .fa {
+                    color: $ywt-hr-brand;
+                }
+            }
+        }
+    }
+
+    .o_ywt_hr_chart {
+        position: relative;
+        width: 100%;
+    }
+
+    .o_ywt_hr_empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        color: $text-muted;
+        font-style: italic;
+    }
+
+    // ---------------------------------------------------------------- tables
+    .o_ywt_hr_table {
+        font-size: 0.88rem;
+
+        thead th {
+            border-bottom-width: 2px;
+            color: $text-muted;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            vertical-align: middle;
+        }
+    }
+
+    .o_ywt_hr_share {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 90px;
+
+        .o_ywt_hr_share_bar {
+            position: absolute;
+            left: 0;
+            height: 6px;
+            max-width: 55%;
+            border-radius: 3px;
+            background-color: rgba($ywt-hr-brand, 0.35);
+        }
+    }
+
+    // -------------------------------------------------------------- insights
+    .o_ywt_hr_insights {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            background-color: rgba($ywt-hr-navy, 0.06);
+
+            .fa {
+                margin-top: 3px;
+            }
+        }
+
+        .o_ywt_hr_insight_danger {
+            background-color: rgba($ywt-hr-bad, 0.08);
+
+            .fa {
+                color: $ywt-hr-bad;
+            }
+        }
+
+        .o_ywt_hr_insight_warning {
+            background-color: rgba(#F59E0B, 0.12);
+
+            .fa {
+                color: #B45309;
+            }
+        }
+
+        .o_ywt_hr_insight_success {
+            background-color: rgba($ywt-hr-good, 0.1);
+
+            .fa {
+                color: $ywt-hr-good;
+            }
+        }
+
+        .o_ywt_hr_insight_info .fa {
+            color: $ywt-hr-navy;
+        }
+    }
+
+    // -------------------------------------------------------- pro insights
+    .o_ywt_hr_tab_badge {
+        display: inline-block;
+        min-width: 18px;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        background-color: $ywt-hr-brand;
+        color: #fff;
+        font-size: 0.7rem;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    .o_ywt_hr_stat_danger {
+        border-left-color: $ywt-hr-bad;
+    }
+
+    .o_ywt_hr_stat_warning {
+        border-left-color: #F59E0B;
+    }
+
+    .o_ywt_hr_stat_success {
+        border-left-color: $ywt-hr-good;
+    }
+
+    .o_ywt_hr_signal {
+        display: inline-block;
+        margin: 2px 4px 2px 0;
+        padding: 2px 8px;
+        border-radius: 12px;
+        background-color: rgba($ywt-hr-navy, 0.08);
+        color: $ywt-hr-navy;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    $ywt-hr-alert-colors: (
+        "danger": $ywt-hr-bad,
+        "warning": #D97706,
+        "info": $ywt-hr-navy,
+        "success": $ywt-hr-good,
+    );
+
+    .o_ywt_hr_alert_count {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        height: 100%;
+        padding: 14px 16px;
+        border: 1px solid $border-color;
+        border-radius: $ywt-hr-radius;
+        background-color: $o-view-background-color;
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+
+        .fa {
+            font-size: 1.2rem;
+        }
+
+        .o_ywt_hr_alert_value {
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .o_ywt_hr_alert_label {
+            color: $text-muted;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        &:hover,
+        &.active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+    }
+
+    .o_ywt_hr_alert_tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    @each $name, $color in $ywt-hr-alert-colors {
+        .o_ywt_hr_alert_count.o_ywt_hr_alert_#{$name} {
+            .fa {
+                color: $color;
+            }
+
+            &.active {
+                border-color: $color;
+            }
+        }
+
+        .o_ywt_hr_alert_tag.o_ywt_hr_alert_#{$name} {
+            background-color: rgba($color, 0.1);
+            color: $color;
+        }
+    }
+
+    .o_ywt_hr_footer {
+        margin-top: 18px;
+        padding: 10px 0 4px;
+        border-top: 1px solid $border-color;
+        color: $text-muted;
+        font-size: 0.75rem;
+        text-align: center;
+
+        .o_ywt_hr_brand {
+            color: $ywt-hr-brand;
+            font-weight: 600;
+        }
+    }
+
+    @include media-breakpoint-down(md) {
+        padding: 12px;
+
+        .o_ywt_hr_kpi .o_ywt_hr_kpi_value {
+            font-size: 1.3rem;
+        }
+    }
+}

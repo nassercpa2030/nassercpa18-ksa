@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ywt_hr_analytics" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ywt.hr.analytics</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="95"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="HR Analytics" string="HR Analytics" name="ywt_hr_analytics_dashboard"
+                     groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_manager">
+                    <block title="Dashboard" id="ywt_hr_dashboard_block">
+                        <setting id="ywt_hr_default_period_setting" string="Default Period"
+                                 help="Period selected when the dashboard is opened.">
+                            <field name="ywt_hr_default_period"/>
+                        </setting>
+                        <setting id="ywt_hr_comparison_setting" string="Default Comparison"
+                                 help="Period every KPI is compared with.">
+                            <field name="ywt_hr_comparison_mode"/>
+                        </setting>
+                        <setting id="ywt_hr_cache_setting" string="Cache Duration"
+                                 help="Minutes a computed dashboard is reused before it is recalculated. Use the Refresh button for live figures.">
+                            <field name="ywt_hr_cache_ttl"/>
+                        </setting>
+                        <setting id="ywt_hr_sub_department_setting" string="Exclude Sub-Departments"
+                                 help="By default, filtering on a department also includes its sub-departments.">
+                            <field name="ywt_hr_exclude_sub_departments"/>
+                        </setting>
+                    </block>
+
+                    <block title="Attrition &amp; Headcount" id="ywt_hr_attrition_block">
+                        <setting id="ywt_hr_attrition_basis_setting" string="Attrition Basis"
+                                 help="Denominator of the attrition rate: leavers ÷ headcount basis × 100.">
+                            <field name="ywt_hr_attrition_basis"/>
+                        </setting>
+                        <setting id="ywt_hr_excluded_reason_setting" string="Reasons Excluded from Attrition"
+                                 help="Leavers with these departure reasons (e.g. Retired) are listed but not counted in the attrition rate.">
+                            <field name="ywt_hr_attrition_excluded_reason_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="ywt_hr_join_date_setting" string="Joining Date Fallback"
+                                 help="Used when the Joining Date of an employee is empty.">
+                            <field name="ywt_hr_join_date_source"/>
+                        </setting>
+                        <setting id="ywt_hr_employee_type_setting" string="Employee Types"
+                                 help="Employees and Workers are always counted. Select the other employee types to include in the headcount.">
+                            <div class="mt-2">
+                                <div><field name="ywt_hr_include_student" class="me-2"/><label for="ywt_hr_include_student"/></div>
+                                <div><field name="ywt_hr_include_trainee" class="me-2"/><label for="ywt_hr_include_trainee"/></div>
+                                <div><field name="ywt_hr_include_contractor" class="me-2"/><label for="ywt_hr_include_contractor"/></div>
+                                <div><field name="ywt_hr_include_freelance" class="me-2"/><label for="ywt_hr_include_freelance"/></div>
+                            </div>
+                        </setting>
+                        <setting id="ywt_hr_tenure_bands_setting" string="Tenure Bands"
+                                 help="Select the limits in years, or type a number to add one. 1, 3, 5 and 10 give &lt;1, 1-3, 3-5, 5-10 and 10+ years.">
+                            <field name="ywt_hr_tenure_band_ids" widget="many2many_tags"
+                                   context="{'default_band_type': 'tenure'}"
+                                   options="{'no_create_edit': True}" placeholder="e.g. 1, 3, 5, 10"/>
+                        </setting>
+                        <setting id="ywt_hr_age_bands_setting" string="Age Bands"
+                                 help="Select the limits in years, or type a number to add one. 25, 35, 45 and 55 give &lt;25, 25-35, 35-45, 45-55 and 55+ years.">
+                            <field name="ywt_hr_age_band_ids" widget="many2many_tags"
+                                   context="{'default_band_type': 'age'}"
+                                   options="{'no_create_edit': True}" placeholder="e.g. 25, 35, 45, 55"/>
+                        </setting>
+                    </block>
+
+                    <block title="Cost &amp; Security" id="ywt_hr_cost_block">
+                        <setting id="ywt_hr_cost_groups_setting" string="Who Can See Cost"
+                                 help="Members of HR Analytics / Cost Analyst always see cost figures. Add other groups (e.g. Employees / Administrator) that may see them.">
+                            <field name="ywt_hr_cost_group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="ywt_hr_overhead_setting" string="Employer Overhead"
+                                 help="Percentage added on top of contract wages (social charges, benefits) to estimate the full employer cost.">
+                            <field name="ywt_hr_cost_overhead_pct" class="o_field_short"/> %
+                        </setting>
+                        <setting id="ywt_hr_viewer_scope_setting" string="Viewer Scope"
+                                 help="Viewers without cost access only see: all employees, the departments (and sub-departments) they manage, their direct and indirect reports, or both.">
+                            <field name="ywt_hr_viewer_scope"/>
+                        </setting>
+                    </block>
+
+                    <block title="Retention Risk &amp; Alerts" id="ywt_hr_risk_block">
+                        <setting id="ywt_hr_risk_threshold_setting" string="Risk Bands"
+                                 help="Scores (0-100) from which an employee is at medium or high risk of leaving.">
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <span>Medium from</span>
+                                <field name="ywt_hr_risk_medium_threshold" class="o_field_short"/>
+                                <span>High from</span>
+                                <field name="ywt_hr_risk_high_threshold" class="o_field_short"/>
+                            </div>
+                        </setting>
+                        <setting id="ywt_hr_alert_days_setting" string="Alert Horizon"
+                                 help="Number of days ahead for contract, trial period, visa, work permit, departure and anniversary alerts.">
+                            <field name="ywt_hr_alert_days" class="o_field_short"/> days
+                        </setting>
+                    </block>
+
+                    <block title="Pay Equity &amp; Leave Liability" id="ywt_hr_pay_block">
+                        <setting id="ywt_hr_pay_gap_setting" string="Gender Pay Gap"
+                                 help="Groups (job or department) with fewer women or men than the minimum size are hidden to protect individual pay. Gaps at or above the threshold are flagged (the EU Pay Transparency Directive uses 5%).">
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <span>Minimum group</span>
+                                <field name="ywt_hr_pay_gap_min_group" class="o_field_short"/>
+                                <span>Threshold</span>
+                                <field name="ywt_hr_pay_gap_threshold" class="o_field_short"/>
+                                <span>%</span>
+                            </div>
+                        </setting>
+                        <setting id="ywt_hr_liability_setting" string="Leave Liability Time Off Types"
+                                 help="Allocation-based time off types valued in the unused leave liability. Leave empty to use all of them.">
+                            <field name="ywt_hr_liability_leave_type_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                    </block>
+
+                    <block title="Time Off" id="ywt_hr_leave_block">
+                        <setting id="ywt_hr_bradford_setting" string="Bradford Factor Time Off Types"
+                                 help="Time off types used for the Bradford Factor (typically sick leave). Leave empty to use every absence type.">
+                            <field name="ywt_hr_bradford_leave_type_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                    </block>
+
+                    <block title="Headcount History" id="ywt_hr_snapshot_block">
+                        <setting id="ywt_hr_snapshot_setting" string="Rebuild Monthly Snapshots"
+                                 help="Snapshots feed the Headcount History pivot and graph views. They are refreshed daily; rebuild them after changing settings or importing historical data.">
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <field name="ywt_hr_snapshot_months" class="o_field_short"/>
+                                <span>months</span>
+                                <button name="action_ywt_rebuild_snapshots" type="object" string="Rebuild Now"
+                                        class="btn-link" icon="fa-refresh"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ywt_hr_analytics_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ywt_hr_analytics_dashboard', 'bin_size': False}</field>
+    </record>
+</odoo>

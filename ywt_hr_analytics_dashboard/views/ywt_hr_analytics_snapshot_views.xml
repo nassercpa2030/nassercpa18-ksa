@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ywt_hr_analytics_snapshot_view_list" model="ir.ui.view">
+        <field name="name">ywt.hr.analytics.snapshot.list</field>
+        <field name="model">ywt.hr.analytics.snapshot</field>
+        <field name="arch" type="xml">
+            <list string="Headcount History" create="0" edit="0">
+                <field name="date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="opening_headcount" sum="Total"/>
+                <field name="joiners" sum="Total"/>
+                <field name="leavers" sum="Total"/>
+                <field name="headcount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="monthly_cost" sum="Total" groups="ywt_hr_analytics_dashboard.group_ywt_hr_analytics_cost"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ywt_hr_analytics_snapshot_view_pivot" model="ir.ui.view">
+        <field name="name">ywt.hr.analytics.snapshot.pivot</field>
+        <field name="model">ywt.hr.analytics.snapshot</field>
+        <field name="arch" type="xml">
+            <pivot string="Headcount History" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="headcount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ywt_hr_analytics_snapshot_view_graph" model="ir.ui.view">
+        <field name="name">ywt.hr.analytics.snapshot.graph</field>
+        <field name="model">ywt.hr.analytics.snapshot</field>
+        <field name="arch" type="xml">
+            <graph string="Headcount History" type="line" sample="1">
+                <field name="date" interval="month"/>
+                <field name="headcount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="ywt_hr_analytics_snapshot_view_search" model="ir.ui.view">
+        <field name="name">ywt.hr.analytics.snapshot.search</field>
+        <field name="model">ywt.hr.analytics.snapshot</field>
+        <field name="arch" type="xml">
+            <search string="Headcount History">
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="filter_date" string="Month" date="date"/>
+                <separator/>
+                <filter name="filter_joiners" string="With Joiners" domain="[('joiners', '>', 0)]"/>
+                <filter name="filter_leavers" string="With Leavers" domain="[('leavers', '>', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_job" string="Job Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ywt_hr_analytics_snapshot" model="ir.actions.act_window">
+        <field name="name">Headcount History</field>
+        <field name="res_model">ywt.hr.analytics.snapshot</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="ywt_hr_analytics_snapshot_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No headcount snapshot yet</p>
+            <p>Snapshots are refreshed every day by a scheduled action. Administrators can rebuild the history from
+                HR Analytics &gt; Configuration &gt; Settings.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!-- ============================================================== -->
+    <!-- Retention risk                                                  -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabRisk">
+        <t t-set="risk" t-value="state.data.risk"/>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div t-attf-class="o_ywt_hr_stat o_ywt_hr_stat_danger {{ canDrill and risk.summary.high ? 'o_ywt_hr_clickable' : '' }}"
+                     t-on-click="() => risk.summary.high and this.drill('risk_high')">
+                    <span class="o_ywt_hr_stat_label">High Risk</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtInt(risk.summary.high)"/>
+                    <span class="o_ywt_hr_stat_sub">Score <t t-esc="risk.thresholds.high"/>+ out of 100</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat o_ywt_hr_stat_warning">
+                    <span class="o_ywt_hr_stat_label">Medium Risk</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtInt(risk.summary.medium)"/>
+                    <span class="o_ywt_hr_stat_sub">Score <t t-esc="risk.thresholds.medium"/>-<t t-esc="risk.thresholds.high - 1"/></span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat o_ywt_hr_stat_success">
+                    <span class="o_ywt_hr_stat_label">Low Risk</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtInt(risk.summary.low)"/>
+                    <span class="o_ywt_hr_stat_sub">of <t t-esc="fmtInt(risk.summary.employees)"/> current employees</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Average Risk Score</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtNum(risk.summary.avg_score, 1)"/>
+                    <span class="o_ywt_hr_stat_sub">As of <t t-esc="risk.date_label"/></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-4">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-pie-chart me-2"/>Risk Bands</h3>
+                        <span class="text-muted small" t-if="canDrill and risk.summary.high">Click High to list them</span>
+                    </div>
+                    <YwtHrChart t-if="risk.summary.employees" config="charts.riskBands" height="280"/>
+                    <div t-else="" class="o_ywt_hr_empty">No employee.</div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-signal me-2"/>Risk Signals</h3>
+                        <span class="text-muted small">Number of employees showing each signal</span>
+                    </div>
+                    <YwtHrChart t-if="risk.signals.length" config="charts.riskSignals" height="280"/>
+                    <div t-else="" class="o_ywt_hr_empty">No risk signal detected.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-heartbeat me-2"/>Employees to Retain</h3>
+                        <span class="text-muted small">
+                            Highest <t t-esc="risk.employees.length"/> scores, each explained by its signals.
+                            <t t-if="risk.pay_signals_hidden"> Pay-based signals are not used for your role.</t>
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th class="text-end">Tenure</th>
+                                    <th class="text-center">Score</th>
+                                    <th>Signals</th>
+                                    <th>Suggested Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="risk.employees" t-as="emp" t-key="emp.id"
+                                    t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                    t-on-click="() => this.openEmployee(emp.id)">
+                                    <td class="fw-bold">
+                                        <t t-esc="emp.name"/>
+                                        <div class="text-muted small fw-normal" t-esc="emp.job"/>
+                                    </td>
+                                    <td t-esc="emp.department"/>
+                                    <td class="text-end text-nowrap" t-esc="fmtValue(emp.tenure, 'years')"/>
+                                    <td class="text-center">
+                                        <span t-attf-class="badge {{ bandClass(emp.band) }}">
+                                            <t t-esc="emp.score"/> · <t t-esc="emp.band_label"/>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span t-foreach="emp.signals" t-as="signal" t-key="signal_index"
+                                              class="o_ywt_hr_signal" t-esc="signal"/>
+                                    </td>
+                                    <td><i class="fa fa-lightbulb-o text-warning me-1"/><t t-esc="emp.action"/></td>
+                                </tr>
+                                <tr t-if="!risk.employees.length">
+                                    <td colspan="6" class="text-center text-muted py-4">No employee shows a risk signal.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-7">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Risk by Department</h3>
+                    </div>
+                    <table class="table o_ywt_hr_table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th class="text-end">Headcount</th>
+                                <th class="text-end">High</th>
+                                <th class="text-end">Medium</th>
+                                <th class="text-end">Avg Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="risk.departments" t-as="dept" t-key="dept_index">
+                                <td class="fw-bold" t-esc="dept.name"/>
+                                <td class="text-end" t-esc="fmtInt(dept.headcount)"/>
+                                <td class="text-end text-danger fw-bold" t-esc="fmtInt(dept.high)"/>
+                                <td class="text-end" t-esc="fmtInt(dept.medium)"/>
+                                <td class="text-end" t-esc="fmtNum(dept.avg_score, 1)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-info-circle me-2"/>How the Score Works</h3>
+                    </div>
+                    <ul class="list-unstyled small mb-0">
+                        <li t-foreach="risk.signals" t-as="signal" t-key="signal.key"
+                            class="d-flex justify-content-between py-1 border-bottom">
+                            <span t-esc="signal.label"/>
+                            <span class="fw-bold">+<t t-esc="signal.weight"/></span>
+                        </li>
+                    </ul>
+                    <p class="text-muted small mt-2 mb-0">
+                        The score adds the weight of each signal found (maximum 100). It helps managers decide who to
+                        talk to first; it is not a prediction about a person.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Pay equity (authorized roles only)                              -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabPay">
+        <t t-set="pay" t-value="state.data.pay_gap"/>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div t-attf-class="o_ywt_hr_stat {{ pay.overall.alert ? 'o_ywt_hr_stat_danger' : '' }}">
+                    <span class="o_ywt_hr_stat_label">Median Pay Gap</span>
+                    <span t-attf-class="o_ywt_hr_stat_value {{ pay.overall.alert ? 'text-danger' : '' }}"
+                          t-esc="fmtGap(pay.overall.median_gap)"/>
+                    <span class="o_ywt_hr_stat_sub">Alert threshold <t t-esc="fmtPct(pay.threshold)"/></span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Mean Pay Gap</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtGap(pay.overall.mean_gap)"/>
+                    <span class="o_ywt_hr_stat_sub">(Men - Women) / Men</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Women: Median Wage</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(pay.overall.female.median)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtInt(pay.overall.female.count)"/> employees</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="o_ywt_hr_stat">
+                    <span class="o_ywt_hr_stat_label">Men: Median Wage</span>
+                    <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(pay.overall.male.median)"/>
+                    <span class="o_ywt_hr_stat_sub"><t t-esc="fmtInt(pay.overall.male.count)"/> employees</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-lg-5">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-bar-chart me-2"/>Pay Quartiles</h3>
+                        <span class="text-muted small">Women and men in each quarter of the pay scale</span>
+                    </div>
+                    <YwtHrChart config="charts.payQuartiles" height="260"/>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-briefcase me-2"/>Median Pay Gap by Job Position</h3>
+                        <span class="text-muted small" t-if="pay.suppressed_jobs">
+                            <t t-esc="pay.suppressed_jobs"/> positions hidden (fewer than <t t-esc="pay.min_group"/> women or men)
+                        </span>
+                    </div>
+                    <t t-call="ywt_hr_analytics_dashboard.PayGapTable">
+                        <t t-set="rows" t-value="pay.jobs"/>
+                    </t>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-sitemap me-2"/>Median Pay Gap by Department</h3>
+                        <span class="text-muted small" t-if="pay.suppressed_departments">
+                            <t t-esc="pay.suppressed_departments"/> departments hidden (fewer than <t t-esc="pay.min_group"/> women or men)
+                        </span>
+                    </div>
+                    <t t-call="ywt_hr_analytics_dashboard.PayGapTable">
+                        <t t-set="rows" t-value="pay.departments"/>
+                    </t>
+                    <p class="text-muted small mt-3 mb-0">
+                        <i class="fa fa-info-circle me-1"/>Unadjusted gap on the monthly contract wage of running
+                        contracts as of <t t-esc="pay.date_label"/>. Employees with another or no gender
+                        (<t t-esc="pay.overall.other_count"/>) are excluded. Use it to prepare pay transparency
+                        reporting; bonuses and allowances are not included.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ywt_hr_analytics_dashboard.PayGapTable">
+        <div class="table-responsive">
+            <table class="table o_ywt_hr_table mb-0">
+                <thead>
+                    <tr>
+                        <th>Group</th>
+                        <th class="text-end">Women</th>
+                        <th class="text-end">Men</th>
+                        <th class="text-end">Women Median</th>
+                        <th class="text-end">Men Median</th>
+                        <th class="text-end">Gap</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row_index">
+                        <td class="fw-bold">
+                            <t t-esc="row.name"/>
+                            <i t-if="row.alert" class="fa fa-exclamation-triangle text-danger ms-1"
+                               title="Gap at or above the threshold"/>
+                        </td>
+                        <td class="text-end" t-esc="fmtInt(row.female_count)"/>
+                        <td class="text-end" t-esc="fmtInt(row.male_count)"/>
+                        <td class="text-end" t-esc="fmtMoney(row.female_median)"/>
+                        <td class="text-end" t-esc="fmtMoney(row.male_median)"/>
+                        <td t-attf-class="text-end {{ gapClass(row) }}" t-esc="fmtGap(row.gap)"/>
+                    </tr>
+                    <tr t-if="!rows.length">
+                        <td colspan="6" class="text-center text-muted py-4">No group is large enough to be reported.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Unused leave liability (rendered at the end of the Cost tab)    -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.LiabilitySection">
+        <t t-set="liability" t-value="state.data.liability"/>
+        <div class="row g-3 mt-1" t-if="liability">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-calendar-times-o me-2"/>Unused Leave Liability</h3>
+                        <span class="text-muted small">
+                            Remaining allocated days × daily wage (monthly wage × 12 / 260) as of <t t-esc="liability.date_label"/>
+                        </span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-lg-3">
+                            <div class="o_ywt_hr_stat">
+                                <span class="o_ywt_hr_stat_label">Total Liability</span>
+                                <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(liability.total)"/>
+                                <span class="o_ywt_hr_stat_sub"><t t-esc="fmtNum(liability.days, 1)"/> unused days</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="o_ywt_hr_stat">
+                                <span class="o_ywt_hr_stat_label">Per Employee</span>
+                                <span class="o_ywt_hr_stat_value" t-esc="fmtMoney(liability.avg_per_employee)"/>
+                                <span class="o_ywt_hr_stat_sub"><t t-esc="fmtInt(liability.employees)"/> employees with a balance</span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6" t-if="liability.days_without_wage">
+                            <div class="alert alert-warning mb-0 h-100 d-flex align-items-center">
+                                <i class="fa fa-exclamation-triangle me-2"/>
+                                <span><t t-esc="fmtNum(liability.days_without_wage, 1)"/> unused days belong to employees without a running contract and are valued at 0.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-lg-6">
+                            <h6 class="text-muted text-uppercase small">By Time Off Type</h6>
+                            <t t-call="ywt_hr_analytics_dashboard.LiabilityTable">
+                                <t t-set="rows" t-value="liability.by_type"/>
+                            </t>
+                        </div>
+                        <div class="col-lg-6">
+                            <h6 class="text-muted text-uppercase small">By Department</h6>
+                            <t t-call="ywt_hr_analytics_dashboard.LiabilityTable">
+                                <t t-set="rows" t-value="liability.by_department"/>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ywt_hr_analytics_dashboard.LiabilityTable">
+        <table class="table table-sm o_ywt_hr_table mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th class="text-end">Employees</th>
+                    <th class="text-end">Days</th>
+                    <th class="text-end">Liability</th>
+                    <th class="text-end">Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="rows" t-as="row" t-key="row_index">
+                    <td class="fw-bold" t-esc="row.name"/>
+                    <td class="text-end" t-esc="fmtInt(row.employees)"/>
+                    <td class="text-end" t-esc="fmtNum(row.days, 1)"/>
+                    <td class="text-end fw-bold" t-esc="fmtMoney(row.amount)"/>
+                    <td class="text-end" t-esc="fmtPct(row.share)"/>
+                </tr>
+                <tr t-if="!rows.length">
+                    <td colspan="5" class="text-center text-muted py-3">No unused allocated leave.</td>
+                </tr>
+            </tbody>
+        </table>
+    </t>
+
+    <!-- ============================================================== -->
+    <!-- Alerts                                                          -->
+    <!-- ============================================================== -->
+    <t t-name="ywt_hr_analytics_dashboard.TabAlerts">
+        <t t-set="alerts" t-value="state.data.alerts"/>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-xl-2" t-foreach="alerts.counts" t-as="count" t-key="count.type">
+                <div t-attf-class="o_ywt_hr_alert_count o_ywt_hr_alert_{{ count.level }} {{ state.alertType === count.type ? 'active' : '' }}"
+                     t-att-data-alert="count.type" t-on-click="() => this.setAlertType(count.type)">
+                    <i t-attf-class="fa {{ count.icon }}"/>
+                    <span class="o_ywt_hr_alert_value" t-esc="fmtInt(count.count)"/>
+                    <span class="o_ywt_hr_alert_label" t-esc="count.label"/>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="o_ywt_hr_card">
+                    <div class="o_ywt_hr_card_header">
+                        <h3><i class="fa fa-bell me-2"/>Upcoming Events</h3>
+                        <span class="text-muted small">
+                            Next <t t-esc="alerts.horizon_days"/> days, plus visas and work permits expired in the last 30 days.
+                            <button t-if="state.alertType" class="btn btn-link btn-sm p-0 ms-1"
+                                    t-on-click="() => this.setAlertType(state.alertType)">Show all</button>
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_ywt_hr_table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">Days Left</th>
+                                    <th>Alert</th>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="visibleAlerts" t-as="alert" t-key="alert_index"
+                                    t-attf-class="{{ canDrill ? 'o_ywt_hr_clickable' : '' }}"
+                                    t-on-click="() => this.openEmployee(alert.id)">
+                                    <td class="text-nowrap" t-esc="alert.date_label"/>
+                                    <td t-attf-class="text-end fw-bold {{ alert.days_left &lt; 0 ? 'text-danger' : (alert.days_left &lt;= 30 ? 'text-warning' : '') }}"
+                                        t-esc="alert.days_left"/>
+                                    <td>
+                                        <span t-attf-class="o_ywt_hr_alert_tag o_ywt_hr_alert_{{ alert.level }}">
+                                            <i t-attf-class="fa {{ alert.icon }} me-1"/><t t-esc="alert.type_label"/>
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold" t-esc="alert.name"/>
+                                    <td t-esc="alert.department"/>
+                                    <td>
+                                        <t t-esc="alert.detail"/>
+                                        <i t-if="alert.milestone" class="fa fa-star text-warning ms-1"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="!visibleAlerts.length">
+                                    <td colspan="6" class="text-center text-muted py-4">Nothing coming up.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
