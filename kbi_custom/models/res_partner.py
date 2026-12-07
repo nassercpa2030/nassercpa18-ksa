@@ -427,7 +427,7 @@ class SalaryAttachements ( models.Model ) :
             amount = 0
 
             paid_slips = rec.payslip_ids.filtered (
-                lambda p : p.state in [('paid'),('done')]
+                lambda p : p.state in [('paid') , ('done')]
             )
             # not_paid_slips = rec.payslip_ids.filtered(
             #     lambda p: p.state not in ['paid','cancel']
@@ -454,10 +454,15 @@ class Recruiter ( models.Model ) :
     other_allowance = fields.Monetary ( 'بدلات أخري ' , help="Same field as Other allowance for employee contract" ,
                                         readonly=False , store=True )
     x_gosi_225 = fields.Boolean ( "تأمينات  %22.5" ,
-                                  help="عند إختيار هذا الحقل يتم  إحتساب نسب التأمينات الحديثة للموظف السعودي بنسبة والشركة12.25 % , للموظف %10.25  " ,Tracking=True,
+                                  help="عند إختيار هذا الحقل يتم  إحتساب نسب التأمينات الحديثة للموظف السعودي بنسبة والشركة12.25 % , للموظف %10.25  " ,
+                                  Tracking=True ,
                                   store=True );
-    vacation_allowance_removal = fields.Boolean ( "إزالة بدل الإجازة" ,help="عند إختيار هذا الحقل يتم حذف بدل الإجازة  للموظف  " ,Tracking=True ,store=True, );
-    end_service_allowance_removal = fields.Boolean ( "إزالة بدل نهاية الخدمة" ,help="عند إختيار هذا الحقل يتم حذف بدل نهاية الخدمة للموظف  " ,Tracking=True,store=True );
+    vacation_allowance_removal = fields.Boolean ( "إزالة بدل الإجازة" ,
+                                                  help="عند إختيار هذا الحقل يتم حذف بدل الإجازة  للموظف  " ,
+                                                  Tracking=True , store=True , );
+    end_service_allowance_removal = fields.Boolean ( "إزالة بدل نهاية الخدمة" ,
+                                                     help="عند إختيار هذا الحقل يتم حذف بدل نهاية الخدمة للموظف  " ,
+                                                     Tracking=True , store=True );
     leave_accrual_plan_id = fields.Many2one ( comodel_name="hr.leave.accrual.plan" , string="خطة إستحقاق الأجازة" ,
                                               tracking=True , ondelete="restrict" )
 
@@ -761,15 +766,15 @@ class Recruiter ( models.Model ) :
     #             'default_employee_ids' : [(6 , 0 , self.ids)] ,
     #         } ,
     #     }
-        # return True
-        # {
-        #     'type' : 'ir.actions.act_window' ,
-        #     'name' : 'Leave Allocations' ,
-        #     'res_model' : 'hr.leave.allocation' ,
-        #     'view_mode' : 'list,form' ,
-        #     'domain' : [('id' , 'in' , allocations.ids)] ,
-        #     'target' : 'current' ,
-        # }
+    # return True
+    # {
+    #     'type' : 'ir.actions.act_window' ,
+    #     'name' : 'Leave Allocations' ,
+    #     'res_model' : 'hr.leave.allocation' ,
+    #     'view_mode' : 'list,form' ,
+    #     'domain' : [('id' , 'in' , allocations.ids)] ,
+    #     'target' : 'current' ,
+    # }
 
     # @api.depends ( 'coach_id' )
     # def _compute_request_employee_manager(self) :
@@ -1457,50 +1462,66 @@ class ApprovalRequest ( models.Model ) :
     request_owner_identification_id = fields.Char ( string="Employee Identification ID" ,
                                                     related="request_owner_employee_id.identification_id" , store=True ,
                                                     readonly=True , )
+    not_reach_loan_higher_level = fields.Boolean ( "لم يتجاوز الحـد الأعلي" ,
+                                                   help="(المرتب الشهريx3) الموظف لم يتجاوز الحد الأعلي للسلفة" ,
+                                                   Tracking=True , store=True );
+    not_reach_release_month_level = fields.Boolean ( "عدد الأشهر في عقد الموظف كافي لسداد السلفة" ,
+                                                     help="باقي عدد الأشهر في العقد الساري للموظف كافي لسداد السلفة " ,
+                                                     compute="_compute_salary_attachment_totals" );
+    loan_below_ten_thouthand = fields.Boolean ( "السلفة لم تتجاوز 10000 ريال سعودي" ,
+                                                help="السلفة لم تتجاوز 10000 ريال سعودي تتطلب موافقة المدير المباشر فقط أكثر من ذلك تتطلب موافقة شئون العاملين" ,
+                                                Tracking=True , store=True );
+    emp_months_release = fields.Float ( string="باقي أشهر العقد الساري " , compute="_compute_salary_attachment_totals" ,
+                                        Tracking=True , digits=(16 , 2) , )
+    distribute_loan_on_emr = fields.Float ( string="قسمة السلفة علي باقي اشهر عقد  الموظف " ,
+                                            compute="_compute_salary_attachment_totals" , digits=(16 , 2) , )
     request_owner_starting_working_date = fields.Date ( string="Starting Working Date" ,
                                                         related="request_owner_employee_id.start_working_date" ,
                                                         store=True , readonly=True , )
-    loan_months = fields.Integer (string="Loan Duration (Months)" , compute="_compute_loan_details" , store=True , )
+    loan_months = fields.Integer ( string="Loan Duration (Months)" , compute="_compute_loan_details" , store=True , )
 
-    monthly_deduction = fields.Float (  string="Monthly Deduction" ,  compute="_compute_loan_details" ,  store=True ,   digits=(16 , 2) , )
+    monthly_deduction = fields.Float ( string="Monthly Deduction" , compute="_compute_loan_details" , store=True ,
+                                       digits=(16 , 2) , )
 
-    employee_open_loans_amount = fields.Float ( string="Total Outstanding Employee Loans" ,  compute="_compute_employee_open_loans_amount" ,  digits=(16 , 2) , )
+    employee_open_loans_amount = fields.Float ( string="Total Outstanding Employee Loans" ,
+                                                compute="_compute_employee_open_loans_amount" , digits=(16 , 2) , )
 
-    employee_name = fields.Char( string='Employee Name',  compute='_compute_employee_details', store=True, )
-    project_code = fields.Char( string='Code_',  default="", store=True, )
+    employee_name = fields.Char ( string='Employee Name' , compute='_compute_employee_details' , store=True , )
+    project_code = fields.Char ( string='Code_' , default="" , store=True , )
 
-    identification_id = fields.Char( string='Identification ID',  compute='_compute_employee_details',  store=True,  )
+    identification_id = fields.Char ( string='Identification ID' , compute='_compute_employee_details' , store=True , )
 
-    start_working_date = fields.Date( string='Start Working Date',   compute='_compute_employee_details',  store=True, )
+    start_working_date = fields.Date ( string='Start Working Date' , compute='_compute_employee_details' ,
+                                       store=True , )
 
     # فئات طلبات الموافقات التي نعرض لها مرفقات الرواتب
-    SALARY_ATTACHMENT_CATEGORY_IDS = (10, 12, 16)
+    SALARY_ATTACHMENT_CATEGORY_IDS = (10 , 12 , 16)
 
-    salary_attachment_ids = fields.Many2many(
-        comodel_name="hr.salary.attachment",
-        string="Salary Attachments",
-        compute="_compute_salary_attachments",
-        readonly=True,)
+    salary_attachment_ids = fields.Many2many (
+        comodel_name="hr.salary.attachment" ,
+        string="Salary Attachments" ,
+        compute="_compute_salary_attachments" ,
+        readonly=True , )
 
-    salary_attachments_total_amount = fields.Float(
-        string="إجمالي المبالغ",
-        compute="_compute_salary_attachment_totals",
-        readonly=True, )
+    salary_attachments_total_amount = fields.Float (
+        string="إجمالي المبالغ" ,
+        compute="_compute_salary_attachment_totals" ,
+        readonly=True , )
 
-    salary_attachments_monthly_amount = fields.Float(
-        string="إجمالي الخصم الشهري",
-        compute="_compute_salary_attachment_totals",
-        readonly=True,)
+    salary_attachments_monthly_amount = fields.Float (
+        string="إجمالي الخصم الشهري" ,
+        compute="_compute_salary_attachment_totals" ,
+        readonly=True , )
 
-    salary_attachments_paid_amount = fields.Float(
-        string="إجمالي المدفوع",
-        compute="_compute_salary_attachment_totals",
-        readonly=True,)
+    salary_attachments_paid_amount = fields.Float (
+        string="إجمالي المدفوع" ,
+        compute="_compute_salary_attachment_totals" ,
+        readonly=True , )
 
-    salary_attachments_remaining_amount = fields.Float(
-        string="إجمالي المتبقي",
-        compute="_compute_salary_attachment_totals",
-        readonly=True,)
+    salary_attachments_remaining_amount = fields.Float (
+        string="إجمالي المتبقي" ,
+        compute="_compute_salary_attachment_totals" ,
+        readonly=True , )
 
     @api.depends (
         "request_owner_employee_id" ,
@@ -1528,12 +1549,11 @@ class ApprovalRequest ( models.Model ) :
 
             request.salary_attachment_ids = attachments
 
-
     @api.depends (
         'request_owner_employee_id' ,
         'request_owner_employee_id.name' ,
         'request_owner_employee_id.identification_id' ,
-        'request_owner_employee_id.start_working_date' ,)
+        'request_owner_employee_id.start_working_date' , )
     def _compute_employee_details(self) :
         for record in self :
             employee = record.request_owner_employee_id[:1]
@@ -1541,8 +1561,6 @@ class ApprovalRequest ( models.Model ) :
             record.employee_name = employee.name if employee else False
             record.identification_id = employee.identification_id if employee else False
             record.start_working_date = employee.start_working_date if employee else False
-            
-
 
     def send_to_manager(self) :
         Employee = self.env['hr.employee']
@@ -1639,33 +1657,142 @@ class ApprovalRequest ( models.Model ) :
         }
 
     ### get all loans of employee
-    @api.depends(
-        "salary_attachment_ids",
-        "salary_attachment_ids.total_amount",
-        "salary_attachment_ids.monthly_amount",
-        "salary_attachment_ids.paid_amount",
-        "salary_attachment_ids.remaining_amount",)
-    def _compute_salary_attachment_totals(self):
-        for request in self:
+    @api.depends (
+        "request_owner_employee_id" ,
+        "amount" ,
+        "request_owner_employee_id.salary_attachment_ids" ,
+        "request_owner_employee_id.salary_attachment_ids.total_amount" ,
+        "request_owner_employee_id.salary_attachment_ids.monthly_amount" ,
+        "request_owner_employee_id.salary_attachment_ids.paid_amount" ,
+        "request_owner_employee_id.salary_attachment_ids.remaining_amount" ,
+    )
+    def _compute_salary_attachment_totals(self) :
+
+        today = fields.Date.today ()
+
+        for request in self :
+
             employee = request.request_owner_employee_id
-            attachments = employee.salary_attachment_ids.filtered(lambda loan: loan.remaining_amount > 0 ) if employee else self.env["hr.salary.attachment"]
 
-            request.salary_attachments_total_amount = sum(
-                attachments.mapped("total_amount")
+            # ==================================
+            # 1. Get Active Employee Contract
+            # ==================================
+
+            contract = False
+
+            if employee :
+                contract = self.env['hr.contract'].search ( [
+                    ('employee_id' , '=' , employee.id) ,
+                    ('state' , '=' , 'open') ,
+                ] , limit=1 , order='date_start desc' )
+
+            # ==================================
+            # 2. Calculate Employee Service Months
+            # ==================================
+
+            months = 0
+
+            if contract and contract.date_start :
+                delta = relativedelta ( today , contract.date_start )
+
+                months = max ( 0 , delta.years * 12 + delta.months )
+
+            request.emp_months_release = months
+
+            # ==================================
+            # 3. Calculate Loan Distribution
+            # ==================================
+
+            if months > 0 :
+                request.distribute_loan_on_emr = (
+                        (request.amount or 0.0) / months
+                )
+            else :
+                request.distribute_loan_on_emr = 0.0
+
+            # ==================================
+            # 4. Get Employee Outstanding Loans
+            # ==================================
+
+            attachments = (
+                employee.salary_attachment_ids.filtered (
+                    lambda loan : loan.remaining_amount > 0
+                )
+                if employee
+                else self.env['hr.salary.attachment']
             )
 
-            request.salary_attachments_monthly_amount = sum(
-                attachments.mapped("monthly_amount")
+            # ==================================
+            # 5. Calculate Loan Totals
+            # ==================================
+
+            request.salary_attachments_total_amount = sum (
+                attachments.mapped ( 'total_amount' )
             )
 
-            request.salary_attachments_paid_amount = sum(
-                attachments.mapped("paid_amount")
+            request.salary_attachments_monthly_amount = sum (
+                attachments.mapped ( 'monthly_amount' )
             )
 
-            request.salary_attachments_remaining_amount = sum(
-                attachments.mapped("remaining_amount")
+            request.salary_attachments_paid_amount = sum (
+                attachments.mapped ( 'paid_amount' )
             )
 
+            request.salary_attachments_remaining_amount = sum (
+                attachments.mapped ( 'remaining_amount' )
+            )
+
+            # ==================================
+            # 6. Check Monthly Loan Limit
+            # ==================================
+
+            request.not_reach_release_month_level = (
+                    request.distribute_loan_on_emr
+                    <= request.salary_attachments_monthly_amount
+            )
+    # @api.depends (
+    #     "salary_attachment_ids" ,
+    #     "salary_attachment_ids.total_amount" ,
+    #     "salary_attachment_ids.monthly_amount" ,
+    #     "salary_attachment_ids.paid_amount" ,
+    #     "salary_attachment_ids.remaining_amount" , )
+    # def _compute_salary_attachment_totals(self) :
+    #     today = fields.Date.today ()
+    #     emp_months_release = 0
+    #     for request in self :
+    #         employee = request.request_owner_employee_id
+    #         contract = self.env['hr.contract'].search (
+    #             [('employee_id' , '=' , employee.id) , ('state' , '=' , 'open') , ] , limit=1 ,
+    #             order='date_start desc' )
+    # 
+    #         if contract and contract.date_start :
+    #             delta = relativedelta ( today , contract.date_start )
+    #             request.emp_months_release = delta.years * 12 + delta.months
+    # 
+    #         request.distribute_loan_on_emr = request.amount / request.emp_months_release
+    # 
+    #         attachments = employee.salary_attachment_ids.filtered (
+    #             lambda loan : loan.remaining_amount > 0 ) if employee else self.env["hr.salary.attachment"]
+    # 
+    #         request.salary_attachments_total_amount = sum (
+    #             attachments.mapped ( "total_amount" )
+    #         )
+    # 
+    #         request.salary_attachments_monthly_amount = sum (
+    #             attachments.mapped ( "monthly_amount" )
+    #         )
+    # 
+    #         request.salary_attachments_paid_amount = sum (
+    #             attachments.mapped ( "paid_amount" )
+    #         )
+    # 
+    #         request.salary_attachments_remaining_amount = sum (
+    #             attachments.mapped ( "remaining_amount" )
+    #         )
+    #         if request.distribute_loan_on_emr <= request.salary_attachments_monthly_amount :
+    #             request.not_reach_release_month_level = True
+    #         else :
+    #             request.not_reach_release_month_level = False
 
     @api.depends ( 'date_start' , 'date_end' , 'amount' )
     def _compute_loan_details(self) :
