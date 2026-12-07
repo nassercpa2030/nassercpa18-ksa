@@ -202,12 +202,11 @@
             </xpath>
 
             
-
 <xpath expr="//group[@name='request_main']" position="after">
 
     <group name="loan_release_check"
            string="تحليل السلفة | Loan Financial Analysis"
-           invisible="category_id not in [10, 12, 16]">
+           invisible="category_id not in [10,12]">
 
         <div class="row g-3 w-100">
 
@@ -229,7 +228,7 @@
             <div class="col-12 col-md-3">
                 <div style="background:#e6f5f5;border-radius:10px;padding:14px;">
                     <div style="color:#087f8c;font-weight:600;">
-                        💰 حد 3 أضعاف الراتب | 3x Salary
+                        💰 السلفة لا تتجاوز الحد الأقصى
                     </div>
                     <field name="not_reach_loan_higher_level"
                            widget="boolean_toggle"
@@ -241,7 +240,7 @@
             <div class="col-12 col-md-3">
                 <div style="background:#e8f5ec;border-radius:10px;padding:14px;">
                     <div style="color:#167447;font-weight:600;">
-                        💵 حد 10,000 | 10,000 Limit
+                        💵 السلفة أقل من 10,000 ريال
                     </div>
                     <field name="loan_below_ten_thouthand"
                            widget="boolean_toggle"
@@ -253,7 +252,7 @@
             <div class="col-12 col-md-3">
                 <div style="background:#fff3e5;border-radius:10px;padding:14px;">
                     <div style="color:#a34c16;font-weight:600;">
-                        ⚖️ حد الالتزامات | Monthly Limit
+                        ⚖️ إجمالي سلف الموظف لا يتعدى الحد المسموح
                     </div>
                     <field name="not_reach_release_month_level"
                            widget="boolean_toggle"
@@ -294,6 +293,7 @@
     </group>
 
 </xpath>
+
 
 
 
