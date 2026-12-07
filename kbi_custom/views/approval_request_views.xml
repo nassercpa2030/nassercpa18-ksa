@@ -204,15 +204,12 @@
 <xpath expr="//group[@name='request_details']" position="attributes">
     <attribute name="string">💰 بيانات السلفة | Loan Details</attribute>
     <attribute name="col">4</attribute>
-    <attribute name="class">oe_title</attribute>
 </xpath>
 
 <xpath expr="//group[@name='request_details']/field[@name='amount']" position="attributes">
     <attribute name="string">💰 مبلغ السلفة | Loan Amount (SAR)</attribute>
-    <attribute name="class">oe_inline fw-bold</attribute>
+    <attribute name="class">fw-bold</attribute>
 </xpath>
-
-
             
 <xpath expr="//group[@name='request_main']" position="after">
 
