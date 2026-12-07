@@ -129,6 +129,7 @@
                 </div>
 
             </xpath>
+            
 
             <!-- التفاصيل في Tab مستقل -->
             <xpath expr="//sheet/notebook" position="inside">
@@ -199,6 +200,94 @@
                 </page>
 
             </xpath>
+            
+<xpath expr="//group[@name='request_main']" position="after">
+
+    <group name="loan_release_check"
+           string="💎 Loan Financial Analysis"
+           invisible="category_id not in [10, 12, 16]">
+
+        <div class="row g-3 w-100">
+
+            <!-- Service Months -->
+            <div class="col-12 col-md-4">
+                <div style="
+                    background:linear-gradient(135deg,#263b73,#5276c7);
+                    border-radius:14px;
+                    padding:16px;
+                    color:white;
+                    box-shadow:0 4px 12px rgba(38,59,115,.15);
+                ">
+                    <div style="font-size:13px;opacity:.9;">
+                        📅 Employee Service
+                    </div>
+                    <div style="font-size:25px;font-weight:700;margin-top:8px;">
+                        <field name="emp_months_release"
+                               nolabel="1"
+                               readonly="1"/>
+                    </div>
+                    <div style="font-size:11px;opacity:.8;">
+                        Total Service Months
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Distribution -->
+            <div class="col-12 col-md-4">
+                <div style="
+                    background:linear-gradient(135deg,#087f8c,#20b6aa);
+                    border-radius:14px;
+                    padding:16px;
+                    color:white;
+                    box-shadow:0 4px 12px rgba(8,127,140,.15);
+                ">
+                    <div style="font-size:13px;opacity:.9;">
+                        💰 Monthly Distribution
+                    </div>
+                    <div style="font-size:25px;font-weight:700;margin-top:8px;">
+                        <field name="distribute_loan_on_emr"
+                               nolabel="1"
+                               readonly="1"/>
+                    </div>
+                    <div style="font-size:11px;opacity:.8;">
+                        Monthly Loan Amount
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boolean Toggle -->
+            <div class="col-12 col-md-4">
+                <div style="
+                    background:linear-gradient(135deg,#493477,#7956b8);
+                    border-radius:14px;
+                    padding:16px;
+                    color:white;
+                    box-shadow:0 4px 12px rgba(73,52,119,.15);
+                ">
+                    <div style="font-size:13px;opacity:.9;">
+                        ⚖️ Monthly Limit Check
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <field name="not_reach_release_month_level"
+                               string="Limit Status"
+                               widget="boolean_toggle"
+                               nolabel="0"
+                               readonly="1"/>
+                    </div>
+
+                    <div style="font-size:11px;opacity:.8;margin-top:8px;">
+                        Loan Monthly Eligibility
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </group>
+
+</xpath>
+
 
         </field>
     </record>
