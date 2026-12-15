@@ -1459,6 +1459,21 @@ class ResPartner ( models.Model ) :
 class ApprovalRequest ( models.Model ) :
     _inherit = 'approval.request'
 
+    # Approval workflow: manager -> HR -> final
+    approval_stage = fields.Selection (
+        [('manager', 'Manager Approval'), ('hr', 'HR Approval'), ('done', 'Completed')],
+        string='Approval Stage', default='manager', copy=False, tracking=True,
+    )
+    final_action_done = fields.Boolean (string='Final Action Done', default=False, copy=False)
+
+    # Used only for category 12 (postpone an existing loan). HR must select
+    # the exact open attachment and enter the new deduction start date.
+    loan_attachment_to_delay_id = fields.Many2one (
+        'hr.salary.attachment', string='Loan to Postpone', copy=False,
+        domain="[('employee_ids', 'in', [request_owner_employee_id])]",
+    )
+    loan_postpone_date = fields.Date (string='New Deduction Start Date', copy=False)
+
     request_owner_identification_id = fields.Char ( string="Employee Identification ID" ,
                                                     related="request_owner_employee_id.identification_id" , store=True ,
                                                     readonly=True , )
@@ -1562,99 +1577,296 @@ class ApprovalRequest ( models.Model ) :
             record.identification_id = employee.identification_id if employee else False
             record.start_working_date = employee.start_working_date if employee else False
 
-    def send_to_manager(self) :
-        Employee = self.env['hr.employee']
+    # ------------------------------------------------------------------
+    # Approval workflow helpers
+    # ------------------------------------------------------------------
+    def _approval_manager_user(self):
+        self.ensure_one()
+        employee = self.request_owner_employee_id
+        if not employee:
+            raise UserError(_("Request owner employee is missing."))
+        manager = employee.parent_id
+        if not manager or not manager.user_id:
+            raise UserError(_("The employee's direct manager has no linked system user."))
+        return manager.user_id
+
+    def _approval_hr_group(self):
+        group = self.env.ref('hr.group_hr_user', raise_if_not_found=False)
+        if not group:
+            raise UserError(_("The HR user group (hr.group_hr_user) was not found."))
+        users = group.users.filtered(lambda user: user.active)
+        if not users:
+            raise UserError(_("There are no active users in the HR group."))
+        return users
+
+    def _approval_get_or_create_approver(self, user, status='pending', sequence=1):
+        self.ensure_one()
         Approver = self.env['approval.approver']
+        approver = self.approver_ids.filtered(lambda line: line.user_id == user)[:1]
+        vals = {'required': True, 'status': status}
+        if approver:
+            approver.write(vals)
+            return approver
+        vals.update({
+            'request_id': self.id,
+            'user_id': user.id,
+            'sequence': sequence,
+        })
+        return Approver.create(vals)
 
-        for request in self :
-
-            # الموظف صاحب الطلب
-            employee = request.request_owner_employee_id
-
-            if not employee :
-                raise UserError ( _ (
-                    "Request owner employee is missing."
-                ) )
-
-            # البحث عن المدير المباشر للموظف
-            manager = employee.parent_id
-
-            if not manager :
-                raise UserError ( _ (
-                    "The employee's direct manager was not found."
-                ) )
-
-            # المستخدم المرتبط بمدير الموظف
-            manager_user = manager.user_id
-
-            if not manager_user :
-                raise UserError ( _ (
-                    "The employee's manager has no linked system user."
-                ) )
-
-            # تعيين مدير الموظف في حقل صاحب الطلب
-            request.write ( {
-                'request_owner_id' : manager_user.id ,
-            } )
-
-            # التحقق من وجود المدير ضمن قائمة الموافقين
-            existing = request.approver_ids.filtered (
-                lambda approver : approver.user_id == manager_user
+    def _approval_notify_users(self, users, title, body):
+        self.ensure_one()
+        users = users.filtered(lambda user: user.active)
+        partners = users.mapped('partner_id')
+        if partners:
+            self.message_subscribe(partner_ids=partners.ids)
+            self.message_post(
+                body=body, partner_ids=partners.ids,
+                message_type='notification', subtype_xmlid='mail.mt_note',
+            )
+        for user in users:
+            self.activity_schedule(
+                'mail.mail_activity_data_todo', user_id=user.id,
+                summary=title, note=body,
             )
 
-            if existing :
-                existing.write ( {
-                    'required' : True ,
-                } )
-            else :
-                # إضافة المدير كموافق إلزامي
-                Approver.create ( {
-                    'request_id' : request.id ,
-                    'user_id' : manager_user.id ,
-                    'required' : True ,
-                    'status' : 'pending' ,
-                    'sequence' : 1 ,
-                } )
+    def _approval_set_all_required_approved(self):
+        self.ensure_one()
+        pending = self.approver_ids.filtered(
+            lambda line: line.required and line.status not in ('approved', 'refused', 'cancel')
+        )
+        if pending:
+            pending.write({'status': 'approved'})
 
-            # إرسال إشعار للمدير
-            if manager_user.partner_id :
-                request.message_subscribe (
-                    partner_ids=[manager_user.partner_id.id]
-                )
+    def _approval_finish(self):
+        self.ensure_one()
+        if self.final_action_done:
+            raise UserError(_("The final approval action has already been completed."))
 
-                request.message_post (
-                    body=_ (
-                        "Approval Required: This request was submitted by %s "
-                        "and requires your approval."
-                    ) % employee.name ,
-                    partner_ids=[manager_user.partner_id.id] ,
-                    message_type='notification' ,
-                    subtype_xmlid='mail.mt_note' ,
-                )
+        category_id = self.category_id.id if self.category_id else False
+        if category_id == 10:
+            self._create_loan_salary_attachment()
+        elif category_id == 12:
+            self._postpone_existing_loan_attachment()
+        elif category_id == 16:
+            self._create_approved_employee_leave()
+        else:
+            raise UserError(_("This approval category is not configured for this workflow."))
 
-            # إنشاء Activity للمدير
-            request.activity_schedule (
-                'mail.mail_activity_data_todo' ,
-                user_id=manager_user.id ,
-                summary=_ ( "Approval Required" ) ,
-                note=_ ( "Please review and approve this request." ) ,
-            )
-
-        # رسالة Pop-up للمستخدم بعد نجاح العملية
+        self._approval_set_all_required_approved()
+        self.write({'approval_stage': 'done', 'final_action_done': True})
+        self.message_post(body=_("The request has been finally approved and its HR action was completed."))
         return {
-            'type' : 'ir.actions.client' ,
-            'tag' : 'display_notification' ,
-            'params' : {
-                'title' : _ ( 'تم بنجاح' ) ,
-                'message' : _ ( 'تم طلب اعتماد مدير الموظف بنجاح' ) ,
-                'type' : 'success' ,
-                'sticky' : False ,
-                'next' : {
-                    'type' : 'ir.actions.client' ,
-                    'tag' : 'reload' ,
-                } ,
-            }
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Approved'),
+                'message': _('The request was finally approved successfully.'),
+                'type': 'success', 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'reload'},
+            },
         }
+
+    def _create_loan_salary_attachment(self):
+        self.ensure_one()
+        employee = self.request_owner_employee_id
+        if not employee:
+            raise UserError(_("The request owner employee is missing."))
+        if not self.amount or self.amount <= 0:
+            raise UserError(_("Enter a valid loan amount before HR approval."))
+        if not self.date_start or not self.date_end:
+            raise UserError(_("Loan start date and end date are required."))
+        if not self.monthly_deduction or self.monthly_deduction <= 0:
+            raise UserError(_("The monthly deduction must be greater than zero."))
+
+        Attachment = self.env['hr.salary.attachment']
+        model_fields = Attachment._fields
+        start_date = fields.Date.to_date(self.date_start)
+        end_date = fields.Date.to_date(self.date_end)
+        vals = {}
+
+        if 'name' in model_fields:
+            vals['name'] = self.name or _('Loan - %s') % employee.name
+        elif 'description' in model_fields:
+            vals['description'] = self.name or _('Loan - %s') % employee.name
+
+        if 'employee_ids' in model_fields:
+            vals['employee_ids'] = [(6, 0, [employee.id])]
+        elif 'employee_id' in model_fields:
+            vals['employee_id'] = employee.id
+        else:
+            raise UserError(_("The salary attachment model has no employee relation field."))
+
+        for required_field in ('date_start', 'date_end', 'total_amount', 'monthly_amount'):
+            if required_field not in model_fields:
+                raise UserError(_("The salary attachment model is missing the required field: %s") % required_field)
+
+        vals.update({
+            'date_start': start_date,
+            'date_end': end_date,
+            'total_amount': self.amount,
+            'monthly_amount': self.monthly_deduction,
+        })
+
+        if 'state' in model_fields and not model_fields['state'].default:
+            selection = model_fields['state'].selection
+            if callable(selection):
+                selection = selection(Attachment)
+            if any(key == 'open' for key, _label in (selection or [])):
+                vals['state'] = 'open'
+
+        # Do not guess mandatory custom fields (e.g. attachment type).
+        missing = []
+        for field_name, field in model_fields.items():
+            if (
+                field.required and field_name not in vals
+                and field_name not in ('id', 'display_name', 'create_uid', 'create_date', 'write_uid', 'write_date')
+                and not field.compute and not field.related and not field.default
+            ):
+                missing.append(field_name)
+        if missing:
+            raise UserError(_(
+                "Cannot create the salary attachment. These required fields need values/defaults: %s"
+            ) % ', '.join(missing))
+
+        if 'total_amount' not in vals or 'monthly_amount' not in vals:
+            raise UserError(_("The salary attachment model must contain total_amount and monthly_amount fields."))
+        attachment = Attachment.create(vals)
+        self.message_post(body=_("Salary attachment created: %s") % attachment.display_name)
+        return attachment
+
+    def _postpone_existing_loan_attachment(self):
+        self.ensure_one()
+        attachment = self.loan_attachment_to_delay_id
+        employee = self.request_owner_employee_id
+        new_date = self.loan_postpone_date
+        if not employee or not attachment:
+            raise UserError(_("Select the employee loan that must be postponed."))
+        if employee not in attachment.employee_ids:
+            raise UserError(_("The selected salary attachment does not belong to the request owner."))
+        if 'state' in attachment._fields and attachment.state != 'open':
+            raise UserError(_("Only an open salary attachment can be postponed."))
+        if not new_date:
+            raise UserError(_("Enter the new deduction start date."))
+        date_field = attachment._fields.get('date_start')
+        if not date_field or date_field.readonly or date_field.compute or date_field.related:
+            raise UserError(_("The salary attachment date_start field is not available for updating."))
+        attachment.write({'date_start': new_date})
+        self.message_post(body=_("Salary attachment %s postponed to %s.") % (attachment.display_name, new_date))
+        return attachment
+
+    def _create_approved_employee_leave(self):
+        self.ensure_one()
+        employee = self.request_owner_employee_id
+        if not employee:
+            raise UserError(_("The request owner employee is missing."))
+        if not self.date_start or not self.date_end:
+            raise UserError(_("Leave start date and end date are required."))
+        date_from = fields.Date.to_date(self.date_start)
+        date_to = fields.Date.to_date(self.date_end)
+        if date_to < date_from:
+            raise UserError(_("Leave end date cannot be earlier than start date."))
+
+        wizard = self.env['employee.leave.wizard'].create({
+            'employee_id': employee.id,
+            'date_from': date_from,
+            'date_to': date_to,
+        })
+        # Reuse the existing leave balance/accrual logic without duplicating it.
+        wizard.action_create_leave()
+        self.message_post(body=_("Employee leave records were created and approved."))
+        return True
+
+    # ------------------------------------------------------------------
+    # Button 1: Direct Manager Approve
+    # ------------------------------------------------------------------
+    def action_manager_approve(self):
+        for request in self:
+            if request.approval_stage not in ('manager', False):
+                raise UserError(_("This request is not waiting for manager approval."))
+            if request.final_action_done:
+                raise UserError(_("This request has already been completed."))
+
+            manager_user = request._approval_manager_user()
+            if self.env.user != manager_user and not self.env.user.has_group('hr.group_hr_user'):
+                raise UserError(_("Only the employee's direct manager can approve this request."))
+
+            request._approval_get_or_create_approver(manager_user, status='approved', sequence=1)
+            is_small_loan = (
+                request.category_id and request.category_id.id == 10
+                and request.loan_below_ten_thouthand
+                and request.not_reach_loan_higher_level
+                and request.not_reach_release_month_level
+            )
+
+            if is_small_loan:
+                # Final manager approval also creates the salary attachment.
+                request._approval_finish()
+                continue
+
+            hr_users = request._approval_hr_group()
+            sequence = 2
+            for hr_user in hr_users:
+                request._approval_get_or_create_approver(hr_user, status='pending', sequence=sequence)
+                sequence += 1
+            request.write({'approval_stage': 'hr'})
+            request._approval_notify_users(
+                hr_users, _('HR Approval Required'),
+                _('The manager approved this request preliminarily. Please complete the HR approval.'),
+            )
+            request.message_post(body=_("Manager approval completed. The request was sent to HR for final approval."))
+
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification',
+            'params': {
+                'title': _('Done'),
+                'message': _('Manager approval was recorded.'),
+                'type': 'success', 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'reload'},
+            },
+        }
+
+    # ------------------------------------------------------------------
+    # Button 2: HR Final Approve
+    # ------------------------------------------------------------------
+    def action_hr_approve(self):
+        if not self.env.user.has_group('hr.group_hr_user'):
+            raise UserError(_("Only an HR user can perform the final approval."))
+        for request in self:
+            if request.approval_stage != 'hr':
+                raise UserError(_("This request is not waiting for HR approval."))
+            if request.final_action_done:
+                raise UserError(_("This request has already been completed."))
+
+            # Any active user in the HR group may complete the HR approval.
+            hr_approvers = request.approver_ids.filtered(
+                lambda line: line.user_id.has_group('hr.group_hr_user')
+            )
+            if hr_approvers:
+                hr_approvers.write({'status': 'approved', 'required': True})
+            else:
+                request._approval_get_or_create_approver(self.env.user, status='approved', sequence=2)
+
+            return request._approval_finish()
+
+        return True
+
+    def action_reject_request(self):
+        for request in self:
+            manager_user = request._approval_manager_user()
+            is_manager = self.env.user == manager_user
+            is_hr = self.env.user.has_group('hr.group_hr_user')
+            if not (is_manager or is_hr):
+                raise UserError(_("Only the direct manager or HR can reject this request."))
+            if request.final_action_done:
+                raise UserError(_("A completed request cannot be rejected."))
+            pending = request.approver_ids.filtered(
+                lambda line: line.required and line.status not in ('approved', 'refused', 'cancel')
+            )
+            if pending:
+                pending.write({'status': 'refused'})
+            request.message_post(body=_("The request was rejected by %s.") % self.env.user.display_name)
+        return {'type': 'ir.actions.client', 'tag': 'reload'}
 
     ### get all loans of employee
     @api.depends (
