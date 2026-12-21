@@ -8,6 +8,7 @@ class ProductTemplate(models.Model):
 
     finance_service_ok = fields.Boolean(string='Revenue M - Analysis')
     nk_service= fields.Boolean(string='NK Service')
+    nk_workig_service = fields.Boolean(string='NK Main Service',tracking=True ,readonly=False ,help="Choosing This Make this Paoduct As the main service of working")
     product_id = fields.Many2one('product.product', string='Product', store=True)
     allowed_users_ids = fields.Many2many(comodel_name='res.users',  relation='product_template_allowed_user_rel', string='Allowed Users', column1='product_tmpl_id',column2='user_id')
     need_approved = fields.Boolean(string='Need to be approved')
