@@ -5,16 +5,17 @@ import datetime
 from io import BytesIO
 import openpyxl
 import qrcode
+import logging
+import time
 
 from odoo import models , fields , api , _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from deep_translator import GoogleTranslator
-import logging
-
-_logger = logging.getLogger ( __name__ )
+from deep_translator.exceptions import TooManyRequests
 
 
+_logger = logging.getLogger(__name__)
 # from odoo.tools.populate import compute
 class SaleOrder ( models.Model ) :
     _inherit = 'sale.order'
@@ -383,38 +384,45 @@ class SaleOrder ( models.Model ) :
             # rec.product_public_name = False
 
     def action_translate_project_name(self) :
-        translator = GoogleTranslator (
-            source='auto' ,
-            target='en'
-        )
 
         for rec in self :
             if not rec.project_name :
                 continue
 
             try :
-                source_text = str ( rec.project_name ).strip ()
+                translator = GoogleTranslator (
+                    source='auto' ,
+                    target='en'
+                )
 
-                if not source_text :
-                    continue
-
-                translated_text = translator.translate ( source_text )
+                translated_text = translator.translate (
+                    str ( rec.project_name ).strip ()
+                )
 
                 if translated_text :
                     rec.write ( {
                         'project_name_en' : translated_text.strip ()
                     } )
-                else :
-                    _logger.warning (
-                        "Empty translation for project ID %s" ,
-                        rec.id
-                    )
+
+            except TooManyRequests :
+                _logger.warning (
+                    "Google rate limit reached for project %s" ,
+                    rec.id
+                )
+
+                raise UserError (
+                    "Google Translation is temporarily busy. "
+                    "Please wait a minute and try again."
+                )
 
             except Exception as e :
                 _logger.exception (
-                    "Translation failed for project ID %s: %s" ,
-                    rec.id ,
-                    str ( e )
+                    "Translation failed for project %s: %s" ,
+                    rec.id , e
+                )
+
+                raise UserError (
+                    "Translation failed: %s" % str ( e )
                 )
 
         return True
