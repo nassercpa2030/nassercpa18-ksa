@@ -11,9 +11,8 @@ import time
 from odoo import models , fields , api , _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-from deep_translator import GoogleTranslator
-from deep_translator.exceptions import TooManyRequests
-
+import logging
+import requests
 
 _logger = logging.getLogger(__name__)
 # from odoo.tools.populate import compute
@@ -386,43 +385,51 @@ class SaleOrder ( models.Model ) :
     def action_translate_project_name(self) :
 
         for rec in self :
+
             if not rec.project_name :
                 continue
 
             try :
-                translator = GoogleTranslator (
-                    source='auto' ,
-                    target='en'
+                response = requests.get (
+                    "https://api.mymemory.translated.net/get" ,
+                    params={
+                        "q" : rec.project_name ,
+                        "langpair" : "ar|en" ,
+                    } ,
+                    timeout=30
                 )
 
-                translated_text = translator.translate (
-                    str ( rec.project_name ).strip ()
+                response.raise_for_status ()
+
+                data = response.json ()
+
+                if data.get ( "responseStatus" ) != 200 :
+                    raise UserError (
+                        _ ( "Translation service error: %s" )
+                        % data.get ( "responseDetails" )
+                    )
+
+                translated_text = (
+                    data.get ( "responseData" , {} ).get ( "translatedText" )
                 )
 
-                if translated_text :
-                    rec.write ( {
-                        'project_name_en' : translated_text.strip ()
-                    } )
+                if not translated_text :
+                    raise UserError ( _ ( "Translation result is empty." ) )
 
-            except TooManyRequests :
-                _logger.warning (
-                    "Google rate limit reached for project %s" ,
-                    rec.id
+                rec.write ( {
+                    "project_name_en" : translated_text.strip ()
+                } )
+
+                _logger.info (
+                    "Project %s translated successfully: %s" ,
+                    rec.name ,
+                    translated_text
                 )
 
+            except requests.RequestException as e :
+                _logger.exception ( "Translation connection error" )
                 raise UserError (
-                    "Google Translation is temporarily busy. "
-                    "Please wait a minute and try again."
-                )
-
-            except Exception as e :
-                _logger.exception (
-                    "Translation failed for project %s: %s" ,
-                    rec.id , e
-                )
-
-                raise UserError (
-                    "Translation failed: %s" % str ( e )
+                    _ ( "Cannot connect to translation service: %s" ) % str ( e )
                 )
 
         return True
