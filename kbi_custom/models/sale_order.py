@@ -10,6 +10,9 @@ from odoo import models , fields , api , _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from deep_translator import GoogleTranslator
+import logging
+
+_logger = logging.getLogger ( __name__ )
 
 
 # from odoo.tools.populate import compute
@@ -380,15 +383,41 @@ class SaleOrder ( models.Model ) :
             # rec.product_public_name = False
 
     def action_translate_project_name(self) :
+        translator = GoogleTranslator (
+            source='auto' ,
+            target='en'
+        )
+
         for rec in self :
-            if rec.project_name :
-                try :
-                    rec.project_name_en = GoogleTranslator (
-                        source='auto' ,
-                        target='en'
-                    ).translate ( rec.project_name )
-                except Exception :
-                    rec.project_name_en = rec.project_name
+            if not rec.project_name :
+                continue
+
+            try :
+                source_text = str ( rec.project_name ).strip ()
+
+                if not source_text :
+                    continue
+
+                translated_text = translator.translate ( source_text )
+
+                if translated_text :
+                    rec.write ( {
+                        'project_name_en' : translated_text.strip ()
+                    } )
+                else :
+                    _logger.warning (
+                        "Empty translation for project ID %s" ,
+                        rec.id
+                    )
+
+            except Exception as e :
+                _logger.exception (
+                    "Translation failed for project ID %s: %s" ,
+                    rec.id ,
+                    str ( e )
+                )
+
+        return True
 
     @api.depends ( 'product_public_name' , 'account_year' , 'auto_contract_name' )
     def get_project_name(self) :
@@ -689,19 +718,19 @@ class SaleOrder ( models.Model ) :
 
         return res
 
-    def _has_previous_close_entry_with_credit_account(self, sale_order):
+    def _has_previous_close_entry_with_credit_account(self , sale_order) :
         """Return True when a previous journal item for this sale order
         credits account 61011001. In that case, do not create another
         closing entry.
         """
-        self.ensure_one() if len(self) == 1 else None
-        previous_line = self.env['account.move.line'].sudo().search([
-            ('sale_order_id', '=', sale_order.id),
-            ('credit', '>', 0),
-            ('account_id.code', '=', '61011001'),
-            ('move_id.state', '!=', 'cancel'),
-        ], limit=1)
-        return bool(previous_line)
+        self.ensure_one () if len ( self ) == 1 else None
+        previous_line = self.env['account.move.line'].sudo ().search ( [
+            ('sale_order_id' , '=' , sale_order.id) ,
+            ('credit' , '>' , 0) ,
+            ('account_id.code' , '=' , '61011001') ,
+            ('move_id.state' , '!=' , 'cancel') ,
+        ] , limit=1 )
+        return bool ( previous_line )
 
     def write(self , vals) :
         # Save the previous archive signature values before writing.
@@ -722,88 +751,88 @@ class SaleOrder ( models.Model ) :
             for rec in self
         }
 
-        res = super().write(vals)
+        res = super ().write ( vals )
 
         # 1) Normal archive signature: create closing entry only if the
         # previous entry does not already credit account 61011001.
-        if 'archive_signiture' in vals and 'archive_signiture_exception' not in vals:
-            for sale_order in self:
-                if not old_archive[sale_order.id] and sale_order.archive_signiture:
-                    sale_order.sudo().project_ids.sudo().write({'stage_id': 24})
+        if 'archive_signiture' in vals and 'archive_signiture_exception' not in vals :
+            for sale_order in self :
+                if not old_archive[sale_order.id] and sale_order.archive_signiture :
+                    sale_order.sudo ().project_ids.sudo ().write ( {'stage_id' : 24} )
                     sale_order.project_ids.files_state = "done"
 
-                    if not self._has_previous_close_entry_with_credit_account(sale_order):
-                        wizard = self.env['close.entry.wizard'].with_context(
-                            active_id=sale_order.id,
+                    if not self._has_previous_close_entry_with_credit_account ( sale_order ) :
+                        wizard = self.env['close.entry.wizard'].with_context (
+                            active_id=sale_order.id ,
                             active_model='sale.order'
-                        ).create({
-                            'sale_order_id': sale_order.id,
-                            'journal_entry_date': fields.Date.context_today(self),
-                        })
-                        wizard.close_entry()
+                        ).create ( {
+                            'sale_order_id' : sale_order.id ,
+                            'journal_entry_date' : fields.Date.context_today ( self ) ,
+                        } )
+                        wizard.close_entry ()
 
         # 2) Handled/pending archive signature: same check before deferred close.
         elif (
-            'archive_signiture' not in vals
-            and 'archive_signiture_exception' not in vals
-            and 'archive_signiture_handeld' in vals
-        ):
-            for sale_order in self:
-                if not old_archive_handeled[sale_order.id] and sale_order.archive_signiture_handeld:
-                    sale_order.sudo().project_ids.sudo().write({'stage_id': 24})
+                'archive_signiture' not in vals
+                and 'archive_signiture_exception' not in vals
+                and 'archive_signiture_handeld' in vals
+        ) :
+            for sale_order in self :
+                if not old_archive_handeled[sale_order.id] and sale_order.archive_signiture_handeld :
+                    sale_order.sudo ().project_ids.sudo ().write ( {'stage_id' : 24} )
                     sale_order.project_ids.files_state = "done"
 
-                    if not self._has_previous_close_entry_with_credit_account(sale_order):
-                        wizard = self.env['close.entry.wizard'].with_context(
-                            active_id=sale_order.id,
+                    if not self._has_previous_close_entry_with_credit_account ( sale_order ) :
+                        wizard = self.env['close.entry.wizard'].with_context (
+                            active_id=sale_order.id ,
                             active_model='sale.order'
-                        ).create({
-                            'sale_order_id': sale_order.id,
-                            'journal_entry_date': fields.Date.context_today(self),
-                        })
-                        wizard.close_entry_deffered()
+                        ).create ( {
+                            'sale_order_id' : sale_order.id ,
+                            'journal_entry_date' : fields.Date.context_today ( self ) ,
+                        } )
+                        wizard.close_entry_deffered ()
 
         # 3) Exception signature: deferred close, guarded by the same check.
-        elif 'archive_signiture' not in vals and 'archive_signiture_exception' in vals:
-            for sale_order in self:
-                if not old_archive_exception[sale_order.id] and sale_order.archive_signiture_exception:
+        elif 'archive_signiture' not in vals and 'archive_signiture_exception' in vals :
+            for sale_order in self :
+                if not old_archive_exception[sale_order.id] and sale_order.archive_signiture_exception :
                     sale_order.project_ids.files_state = "not_done"
 
-                    if not self._has_previous_close_entry_with_credit_account(sale_order):
-                        wizard = self.env['close.entry.wizard'].with_context(
-                            active_id=sale_order.id,
+                    if not self._has_previous_close_entry_with_credit_account ( sale_order ) :
+                        wizard = self.env['close.entry.wizard'].with_context (
+                            active_id=sale_order.id ,
                             active_model='sale.order'
-                        ).create({
-                            'sale_order_id': sale_order.id,
-                            'journal_entry_date': fields.Date.context_today(self),
-                        })
-                        wizard.close_entry_deffered()
+                        ).create ( {
+                            'sale_order_id' : sale_order.id ,
+                            'journal_entry_date' : fields.Date.context_today ( self ) ,
+                        } )
+                        wizard.close_entry_deffered ()
 
         # 4) Exception completed: use account_id1 as before, but prevent
         # duplicate closing entry when account 61011001 is already credited.
-        elif 'archive_signiture_exception_complete' in vals:
-            for sale_order in self:
+        elif 'archive_signiture_exception_complete' in vals :
+            for sale_order in self :
                 if (
-                    not old_archive_exception_complete[sale_order.id]
-                    and sale_order.archive_signiture_exception_complete
-                ):
+                        not old_archive_exception_complete[sale_order.id]
+                        and sale_order.archive_signiture_exception_complete
+                ) :
                     sale_order.project_ids.stage_id = 24
                     sale_order.project_ids.files_state = "last_done"
 
-                    if not self._has_previous_close_entry_with_credit_account(sale_order):
-                        wizard = self.env['close.entry.wizard'].with_context(
-                            active_id=sale_order.id,
+                    if not self._has_previous_close_entry_with_credit_account ( sale_order ) :
+                        wizard = self.env['close.entry.wizard'].with_context (
+                            active_id=sale_order.id ,
                             active_model='sale.order'
-                        ).create({
-                            'sale_order_id': sale_order.id,
-                            'use_account_id1': True,
-                            'journal_entry_date': fields.Date.context_today(self),
-                        })
-                        wizard.close_entry()
+                        ).create ( {
+                            'sale_order_id' : sale_order.id ,
+                            'use_account_id1' : True ,
+                            'journal_entry_date' : fields.Date.context_today ( self ) ,
+                        } )
+                        wizard.close_entry ()
 
         # Re-process files only when a new file is uploaded.
-        if 'upload_file' in vals and vals['upload_file']:
-            self._process_file()
+        if 'upload_file' in vals and vals['upload_file'] :
+            self._process_file ()
 
         return res
 
@@ -1120,7 +1149,6 @@ class SaleOrder ( models.Model ) :
         for rec in self :
             rec.analytic_plan_id = rec.review_manager_id.analytic_plan_ids
             # rec.project_type_id = rec.user_id.analytic_plan_ids
-            
 
     allowed_analytic_account_ids = fields.Many2many (
         'account.analytic.account' ,
@@ -1144,7 +1172,6 @@ class SaleOrder ( models.Model ) :
                 rec.allowed_analytic_account_ids = (
                     rec.review_manager_id.analytic_account_ids
                 )
-
 
     # @api.depends ( 'project_type_id' , 'order_line' , 'review_manager_id' )
     # @api.onchange ( 'project_type_id' , 'order_line' , 'review_manager_id' )
