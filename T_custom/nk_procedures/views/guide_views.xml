@@ -4,14 +4,14 @@
         <field name="name">nk.guide.task.list</field>
         <field name="model">nk.guide.task</field>
         <field name="arch" type="xml">
-            <list string="المهام"><field name="name"/></list>
+            <list string="المهام"><field name="name"/><field name="category"/></list>
         </field>
     </record>
     <record id="view_guide_task_form" model="ir.ui.view">
         <field name="name">nk.guide.task.form</field>
         <field name="model">nk.guide.task</field>
         <field name="arch" type="xml">
-            <form string="المهمة"><sheet><group><field name="name"/></group><field name="description"/></sheet></form>
+            <form string="المهمة"><sheet><group><field name="name"/><field name="category"/></group><field name="description"/></sheet></form>
         </field>
     </record>
     <record id="action_guide_tasks" model="ir.actions.act_window">
@@ -19,6 +19,11 @@
         <field name="res_model">nk.guide.task</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_guide_root" name="دليل المهام والإجراءات - الجديد" sequence="10" web_icon="nk_procedures,static/description/icon.svg" groups="base.group_user"/>
+    <record id="action_guide_dashboard" model="ir.actions.client">
+        <field name="name">دليل المهام والإجراءات</field>
+        <field name="tag">nk_procedures.dashboard</field>
+    </record>
+    <menuitem id="menu_guide_root" name="دليل المهام والإجراءات - الجديد" sequence="10" web_icon="nk_procedures,static/description/icon.svg" groups="base.group_user" action="action_guide_dashboard"/>
+    <menuitem id="menu_guide_dashboard" name="الرئيسية" parent="menu_guide_root" action="action_guide_dashboard" sequence="1"/>
     <menuitem id="menu_guide_tasks" name="المهام" parent="menu_guide_root" action="action_guide_tasks" sequence="10"/>
 </odoo>
