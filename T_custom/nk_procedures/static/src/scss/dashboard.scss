@@ -1,8 +1,8 @@
 .nk-guide-dashboard {
     height: 100%;
     overflow: auto;
-    padding: clamp(16px, 3vw, 40px);
-    text-align: start;
+    padding: 28px;
+    text-align: right;
     .nk-guide-hero {
         background: #714b67;
         color: white;
@@ -13,7 +13,7 @@
         p { margin-bottom: 0; }
     }
     .nk-guide-toolbar { display: flex; gap: 12px; margin-bottom: 24px; }
-    .nk-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-bottom: 24px; }
+    .nk-guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
     .nk-guide-card {
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 12px; min-height: 155px; padding: 20px; border: 1px solid #c8bfc6;
@@ -22,5 +22,14 @@
         i { font-size: 32px; color: #875d7d; }
         strong { font-size: 1.1rem; }
         &:hover, &:focus-visible { border-color: #875d7d; box-shadow: 0 3px 12px rgba(113,75,103,.2); }
+    }
+    @media (max-width: 900px) {
+        padding: 20px;
+        .nk-guide-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+        padding: 12px;
+        .nk-guide-grid { grid-template-columns: 1fr; }
+        .nk-guide-toolbar { flex-direction: column; }
     }
 }
