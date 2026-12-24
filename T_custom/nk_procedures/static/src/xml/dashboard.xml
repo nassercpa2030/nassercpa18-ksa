@@ -10,9 +10,9 @@
                 <input type="search" class="form-control" placeholder="البحث عن مهمة أو مجال عمل..." aria-label="البحث" t-model="state.query"/>
                 <button class="btn btn-secondary" t-on-click="openAll">جميع المهام</button>
             </div>
-            <p t-if="state.error" class="alert alert-warning">تعذر تحميل نتائج البحث عن المهام. يمكنك فتح الأقسام مباشرة.</p>
+            <p t-if="state.error" class="alert alert-warning">تعذر تحميل نتائج البحث عن المهام. استخدم قائمة المهام أو أعد تحميل الصفحة.</p>
             <div class="nk-guide-grid">
-                <button t-foreach="categories" t-as="category" t-key="category.key" class="nk-guide-card" t-on-click="() => this.openCategory(category.key)">
+                <button t-foreach="categories" t-as="category" t-key="category.id" class="nk-guide-card" t-on-click="() => this.openCategory(category.id)">
                     <i t-att-class="'fa ' + category.icon" aria-hidden="true"/>
                     <strong t-esc="category.name"/>
                     <span>استعراض الإجراءات</span>

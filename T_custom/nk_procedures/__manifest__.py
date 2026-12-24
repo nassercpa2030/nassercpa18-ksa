@@ -1,10 +1,10 @@
 {
     'name': 'دليل المهام والإجراءات - الجديد',
-    'version': '18.0.1.1.0',
+    'version': '18.0.2.0.0',
     'summary': 'Tasks and Procedures Guide',
     'category': 'Productivity',
     'depends': ['base', 'web'],
-    'data': ['security/ir.model.access.csv', 'views/guide_views.xml'],
+    'data': ['security/ir.model.access.csv', 'data/categories.xml', 'views/guide_views.xml'],
     'assets': {'web.assets_backend': [
         'nk_procedures/static/src/js/dashboard.js',
         'nk_procedures/static/src/xml/dashboard.xml',
