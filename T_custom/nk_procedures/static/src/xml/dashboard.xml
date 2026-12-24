@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 <t t-name="nk_procedures.Dashboard">
-<div class="nk-guide-dashboard" dir="rtl">
+<div class="nk-guide-dashboard" t-att-dir="direction">
     <header class="nk-guide-hero"><h1>دليل المهام والإجراءات</h1><p>مرجع العمل اليومي والإجراءات والضوابط الرقابية</p></header>
     <div class="nk-guide-toolbar">
         <button class="btn btn-light" t-on-click="home"><i class="fa fa-home"/> الرئيسية</button>
@@ -10,20 +10,20 @@
     </div>
     <p t-if="state.error" class="alert alert-warning">تعذر تحميل الدليل. أعد تحميل الصفحة.</p>
     <t t-if="state.detail">
-        <button class="btn btn-light mb-3" t-on-click="back"><i class="fa fa-arrow-right"/> العودة للمهام</button>
+        <button class="btn btn-light mb-3" t-on-click="back"><i t-att-class="direction === 'rtl' ? 'fa fa-arrow-right' : 'fa fa-arrow-left'"/> العودة للمهام</button>
         <article class="nk-guide-detail">
             <div class="nk-guide-detail-head">
                 <div><small t-esc="state.detail.category_id ? state.detail.category_id[1] : ''"/><h2 t-esc="state.detail.name"/><p t-if="state.detail.responsible">المسؤول: <t t-esc="state.detail.responsible"/></p></div>
                 <button t-if="state.detail.has_action" class="btn btn-primary" t-att-disabled="state.busy" t-on-click="execute"><i class="fa fa-external-link"/> تنفيذ الإجراء</button>
             </div>
-            <section class="nk-guide-panel"><h3>وصف الإجراء</h3><div t-if="state.detail.description" t-out="html(state.detail.description)"/><p t-else="">لم يحدد وصف بعد.</p></section>
+            <section class="nk-guide-panel"><h3>وصف الإجراء</h3><div t-if="state.detail.description" class="nk-guide-richtext" t-out="html(state.detail.description)"/><p t-else="">لم يحدد وصف بعد.</p></section>
             <section class="nk-guide-panel"><h3>خطوات التنفيذ</h3>
-                <div t-foreach="state.steps" t-as="step" t-key="step.id" class="nk-guide-step"><span class="nk-guide-number" t-esc="step_index + 1"/><div><strong t-esc="step.name"/><div t-if="step.description" t-out="html(step.description)"/></div></div>
+                <div t-foreach="state.steps" t-as="step" t-key="step.id" class="nk-guide-step"><span class="nk-guide-number" t-esc="step_index + 1"/><div><strong t-esc="step.name"/><div t-if="step.description" class="nk-guide-richtext" t-out="html(step.description)"/></div></div>
                 <p t-if="!state.steps.length">لم تحدد خطوات بعد.</p>
             </section>
             <div class="nk-guide-pair">
-                <section class="nk-guide-panel"><h3><i class="fa fa-file-text-o"/> المستندات المطلوبة</h3><div t-if="state.detail.requirements" t-out="html(state.detail.requirements)"/><p t-else="">لم تحدد مستندات بعد.</p></section>
-                <section class="nk-guide-panel"><h3><i class="fa fa-shield"/> الضوابط الرقابية</h3><div t-if="state.detail.controls" t-out="html(state.detail.controls)"/><p t-else="">لم تحدد ضوابط بعد.</p></section>
+                <section class="nk-guide-panel"><h3><i class="fa fa-file-text-o"/> المستندات المطلوبة</h3><div t-if="state.detail.requirements" class="nk-guide-richtext" t-out="html(state.detail.requirements)"/><p t-else="">لم تحدد مستندات بعد.</p></section>
+                <section class="nk-guide-panel"><h3><i class="fa fa-shield"/> الضوابط الرقابية</h3><div t-if="state.detail.controls" class="nk-guide-richtext" t-out="html(state.detail.controls)"/><p t-else="">لم تحدد ضوابط بعد.</p></section>
             </div>
         </article>
     </t>
@@ -37,7 +37,7 @@
             <h2 class="mb-3" t-esc="state.category ? state.category.name : (state.all ? 'جميع المهام' : 'نتائج البحث')"/>
             <div class="nk-guide-grid">
                 <button t-foreach="matchingTasks" t-as="task" t-key="task.id" class="nk-guide-card nk-guide-task-card" t-att-disabled="state.busy" t-on-click="() => this.openTask(task.id)">
-                    <i class="fa fa-list-alt"/><strong t-esc="task.name"/><span t-if="task.responsible" t-esc="task.responsible"/><span>عرض الإجراء <i class="fa fa-angle-left"/></span>
+                    <i class="fa fa-list-alt"/><strong t-esc="task.name"/><span t-if="task.responsible" t-esc="task.responsible"/><span>عرض الإجراء <i t-att-class="direction === 'rtl' ? 'fa fa-angle-left' : 'fa fa-angle-right'"/></span>
                 </button>
             </div>
             <p t-if="!matchingTasks.length" class="nk-guide-panel">لا توجد مهام مطابقة.</p>

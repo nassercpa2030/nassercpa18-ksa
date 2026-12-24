@@ -2,7 +2,7 @@
     height: 100%;
     overflow: auto;
     padding: 28px;
-    text-align: right;
+    text-align: start;
     .nk-guide-hero {
         background: #714b67;
         color: white;
@@ -42,7 +42,26 @@
     .nk-guide-step { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #c8bfc6; }
     .nk-guide-number { background: #714b67; color: white; border-radius: 50%; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
     .nk-guide-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .nk-guide-task-card { align-items: flex-start; text-align: right; }
+    .nk-guide-task-card { align-items: flex-start; text-align: start; }
     .nk-guide-task-card span i { font-size: 1rem; }
     @media (max-width: 700px) { .nk-guide-pair { grid-template-columns: 1fr; } }
+}
+
+.nk-guide-dashboard {
+    .nk-guide-hero, .nk-guide-detail, .nk-guide-panel, .nk-guide-detail-head,
+    .nk-guide-step, .nk-guide-task-card, .nk-guide-toolbar input {
+        text-align: start;
+    }
+    .nk-guide-richtext, .nk-guide-richtext p, .nk-guide-richtext div,
+    .nk-guide-richtext li, .nk-guide-richtext h1, .nk-guide-richtext h2,
+    .nk-guide-richtext h3, .nk-guide-richtext h4 {
+        direction: inherit;
+        text-align: start !important;
+    }
+    .nk-guide-richtext ul, .nk-guide-richtext ol {
+        padding-inline-start: 1.5em;
+        padding-inline-end: 0;
+    }
+    .nk-guide-step > div { flex: 1; min-width: 0; }
+    .nk-guide-number { flex-shrink: 0; }
 }

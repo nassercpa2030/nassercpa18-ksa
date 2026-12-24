@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component, useState, onWillStart, markup } from "@odoo/owl";
+import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
@@ -17,6 +18,7 @@ class GuideDashboard extends Component {
             } catch { this.state.error = true; }
         });
     }
+    get direction() { return localization.direction === "rtl" ? "rtl" : "ltr"; }
     get categories() {
         const q = this.state.query.trim().toLowerCase();
         return this.state.categories.filter(c => !q || c.name.toLowerCase().includes(q));
