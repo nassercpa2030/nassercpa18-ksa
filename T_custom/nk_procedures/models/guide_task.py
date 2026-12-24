@@ -79,3 +79,4 @@ class GuideStep(models.Model):
     sequence = fields.Integer(default=10, string='الترتيب')
     name = fields.Char(required=True, translate=True, string='الخطوة')
     description = fields.Html(translate=True, string='التعليمات')
+    attachment_ids = fields.Many2many('ir.attachment', 'nk_guide_step_attachment_rel', 'step_id', 'attachment_id', string='الصور والملفات', copy=False)

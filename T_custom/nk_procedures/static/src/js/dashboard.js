@@ -39,7 +39,16 @@ class GuideDashboard extends Component {
         try {
             const [task] = await this.orm.read("nk.guide.task", [id], ["name","category_id","responsible","description","requirements","controls","has_action"]);
             if (!task) throw new Error("Task unavailable");
-            this.state.steps = await this.orm.searchRead("nk.guide.step", [["task_id","=",id]], ["name","description"], {order:"sequence, id"});
+            this.state.steps = await this.orm.searchRead("nk.guide.step", [["task_id","=",id]], ["name","description","attachment_ids"], {order:"sequence, id"});
+            const ids = [...new Set(this.state.steps.flatMap(s => s.attachment_ids || []))];
+            let attachments = [];
+            if (ids.length) {
+                try { attachments = await this.orm.searchRead("ir.attachment", [["id", "in", ids]], ["name", "mimetype"]); }
+                catch { this.notification.add("تعذر تحميل بعض المرفقات", {type:"warning"}); }
+            }
+            for (const step of this.state.steps) {
+                step.files = attachments.filter(a => step.attachment_ids.includes(a.id));
+            }
             this.state.detail = task;
         } catch { this.notification.add("تعذر فتح المهمة", {type:"danger"}); }
         finally { this.state.busy = false; }
