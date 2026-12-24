@@ -33,3 +33,16 @@
         .nk-guide-toolbar { flex-direction: column; }
     }
 }
+
+.nk-guide-dashboard {
+    .nk-guide-detail { max-width: 1100px; margin: 0 auto; }
+    .nk-guide-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .nk-guide-panel { border: 1px solid #c8bfc6; border-radius: 12px; padding: 22px; margin-bottom: 16px; overflow-wrap: anywhere; }
+    .nk-guide-panel h3 { font-size: 1.2rem; color: #875d7d; margin-bottom: 16px; }
+    .nk-guide-step { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #c8bfc6; }
+    .nk-guide-number { background: #714b67; color: white; border-radius: 50%; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+    .nk-guide-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .nk-guide-task-card { align-items: flex-start; text-align: right; }
+    .nk-guide-task-card span i { font-size: 1rem; }
+    @media (max-width: 700px) { .nk-guide-pair { grid-template-columns: 1fr; } }
+}
