@@ -8,7 +8,7 @@
         display: flex;
         align-items: center;
         gap: 20px;
-        background: #68435f;
+        background: #344e68;
         color: white;
         padding: 28px;
         border-radius: 14px;
@@ -62,15 +62,15 @@
     border:1px solid #ddd2df; border-radius:8px; padding:9px 4px;
     margin-bottom:6px; text-align:center; line-height:1.35;
 }
-.nk_dist_home .nk_center_button.nk_selected {background:#68435f;color:#fff;border-color:#68435f;}
+.nk_dist_home .nk_center_button.nk_selected {background:#344e68;color:#fff;border-color:#344e68;}
 .nk_dist_home .nk_center_button small {display:block;font-size:11px;overflow-wrap:anywhere;}
 .nk_dist_home .nk_profit_layout .nk_profit_results {background:#fff;padding:16px;border-radius:12px;}
 .nk_dist_home .nk_profit_results .table {font-size:13px;}
 .nk_dist_home .nk_profit_results .table th,
 .nk_dist_home .nk_profit_results .table td {padding:8px;}
 .nk_dist_home .nk_account_row {cursor:pointer;}
-.nk_dist_home .nk_account_row:hover td {background:#f4edf4;}
-.nk_dist_home .nk_account_row.nk_account_active td {background:#eadfea;font-weight:600;}
+.nk_dist_home .nk_account_row:hover td {background:#eff5fa;}
+.nk_dist_home .nk_account_row.nk_account_active td {background:#e2edf5;font-weight:600;}
 .nk_dist_home .nk_insight_panel {min-width:0;}
 .nk_dist_home .nk_insight_head {display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;}
 .nk_dist_home .nk_insight_card {background:#fff;border:1px solid #e4dce4;border-radius:12px;padding:13px;margin-bottom:10px;overflow:hidden;}
