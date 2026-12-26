@@ -1,6 +1,6 @@
 {
     'name': 'دليل المهام والإجراءات - الجديد',
-    'version': '18.0.2.3.2',
+    'version': '18.0.2.3.3',
     'summary': 'Tasks and Procedures Guide',
     'category': 'Productivity',
     'depends': ['base', 'web'],

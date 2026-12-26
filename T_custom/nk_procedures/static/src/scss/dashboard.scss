@@ -74,7 +74,7 @@
     .nk-guide-detail-columns { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
     .nk-guide-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .nk-guide-pair .nk-guide-panel { margin-bottom: 0; padding: 16px; }
-    @media (min-width: 1101px) { .nk-guide-pair { position: sticky; top: 12px; max-height: calc(100vh - 150px); overflow: auto; } }
+    @media (min-width: 1101px) { .nk-guide-pair { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 150px); overflow: auto; } }
     .nk-guide-image-button { background: transparent; cursor: zoom-in; }
     .nk-guide-step { padding: 18px 0; }
     .nk-guide-step:last-of-type { border-bottom: 0; }
@@ -95,10 +95,10 @@
 .nk-guide-image-viewer.nk-guide-image-zoomed img { max-width: none; max-height: none; margin: auto; }
 
 .nk-guide-dashboard {
-    .nk-guide-step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 20px; align-items: start; }
-    .nk-guide-step-text { display: flex; align-items: flex-start; gap: 14px; }
+    .nk-guide-step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 20px; align-items: center; }
+    .nk-guide-step-text { display: flex; align-items: center; gap: 14px; }
     .nk-guide-step-copy { flex: 1; min-width: 0; }
-    .nk-guide-step-files { margin-top: 0; align-items: flex-start; min-width: 0; }
+    .nk-guide-step-files { margin-top: 0; align-items: center; justify-content: center; min-width: 0; }
     .nk-guide-file { min-width: 0; }
     @media (max-width: 700px) { .nk-guide-step { grid-template-columns: minmax(0, 1fr); } }
 }
