@@ -100,21 +100,27 @@ class AnalyticPlan(models.Model):
             if detail_account_id:
                 move = line.move_id
                 order = False
+                order_id = False
                 if code in ('41031001', '61011001'):
                     for record, field in ((line, 'sale_order_id'), (move, 'sale_order_id'), (move, 'sale_order_id_finance')):
                         if field in record._fields:
                             try:
                                 order = record[field]
                                 if order:
-                                    order = order.display_name
-                                    break
+                                    if getattr(order, '_name', None) == 'sale.order' and len(order) == 1:
+                                        order.check_access('read')
+                                        order_id = order.id
+                                        order = order.display_name
+                                        break
+                                    order = False
                             except AccessError:
                                 order = False
+                                order_id = False
                 details.append({
                     'id': line.id, 'move_id': move.id, 'move_name': move.name,
                     'date': fields.Date.to_string(line.date),
                     'partner': line.partner_id.display_name or '',
-                    'sale_order': order or '',
+                    'sale_order': order or '', 'sale_order_id': order_id,
                     'debit': line.debit, 'credit': line.credit,
                     'total': line.balance, 'ratio': ratio * 100,
                     'loaded': amount,

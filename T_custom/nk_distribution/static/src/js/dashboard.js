@@ -53,6 +53,10 @@ class DistributionDashboard extends Component {
             if(request===this.request && this.state.expanded[row.id]===entry) {entry.rows=rows;entry.loading=false;}
         } catch {if(request===this.request && this.state.expanded[row.id]===entry){entry.error=true;entry.loading=false;}}
     }
+    openSaleOrder(line) {
+        if (!line.sale_order_id) return;
+        return this.action.doAction({type:'ir.actions.act_window',res_model:'sale.order',res_id:line.sale_order_id,views:[[false,'form']],target:'current'});
+    }
     openMove(line) {
         return this.action.doAction({type:"ir.actions.act_window",res_model:"account.move",res_id:line.move_id,views:[[false,"form"]],target:"current"});
     }
