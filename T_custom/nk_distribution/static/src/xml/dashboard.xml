@@ -30,12 +30,12 @@
                 <div class="nk_dist_header"><h1 t-esc="state.configKind === 'cost' ? 'إدارة مراكز التكلفة' : 'إدارة مراكز الربحية'"/></div>
                 <button class="btn btn-secondary mb-3" t-on-click="openSettings">الإعدادات</button>
                 <p t-if="state.saved" class="text-success">تم الحفظ.</p>
-                <p t-if="state.error" class="text-danger">تعذر القراءة أو الحفظ. إدارة المجموعات لمسؤول النظام فقط.</p>
+                <p t-if="state.error" class="text-danger" t-esc="state.configError || 'تعذر القراءة أو الحفظ.'"/>
                 <t t-if="!state.loading">
-                    <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th></tr></thead><tbody>
-                    <tr t-foreach="state.config" t-as="c" t-key="c_index"><td><select class="form-select" t-model="c.id"><option value="0">اختر الخطة</option><option t-foreach="state.plans" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></td><td><input class="form-control" t-model="c.code"/></td><td><input class="form-control" t-model="c.manager_name"/></td><td><input type="checkbox" t-model="c.active"/></td></tr>
+                    <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th><th>إزالة</th></tr></thead><tbody>
+                    <tr t-foreach="state.config" t-as="c" t-key="c_index"><td><select class="form-select" t-model="c.id"><option value="0">اختر الخطة</option><option t-foreach="state.plans" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></td><td><input class="form-control" t-model="c.code"/></td><td><input class="form-control" t-model="c.manager_name"/></td><td><input type="checkbox" t-model="c.active"/></td><td><button type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.removeCenter(c_index)" title="إزالة من إعدادات التقرير فقط"><i class="fa fa-trash"/></button></td></tr>
                     </tbody></table>
-                    <button class="btn btn-secondary me-2" t-on-click="addCenter">إضافة مجموعة</button><button class="btn btn-primary" t-on-click="saveConfig">حفظ</button>
+                    <small class="d-block mb-2">الرمز إلزامي وفريد. إزالة الصف لا تحذف الخطة التحليلية من أودو، وتطبق عند الحفظ.</small><button class="btn btn-secondary me-2" t-on-click="addCenter">إضافة مجموعة</button><button class="btn btn-primary" t-on-click="saveConfig">حفظ</button>
                 </t>
             </t>
             <t t-else="">

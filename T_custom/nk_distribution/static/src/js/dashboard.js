@@ -31,19 +31,24 @@ class DistributionDashboard extends Component {
     }
     openSettings() { this.state.page="settingsMenu"; }
     async openCenterSettings(kind) { 
-        this.state.saved=false; this.state.configKind=kind; this.state.config=[]; this.state.plans=[];
+        this.state.configError=""; this.state.saved=false; this.state.configKind=kind; this.state.config=[]; this.state.plans=[];
         this.state.page="settings"; this.state.error=false; this.state.loading=true;
         try {
             this.state.config=await this.orm.call("account.analytic.plan",this.state.configKind==="cost"?"nk_cost_config":"nk_profit_config",[]);
             this.state.plans=await this.orm.searchRead("account.analytic.plan",[],["name"]);
-        } catch { this.state.error=true; }
+        } catch(e) { this.state.error=true; this.state.configError=e.data?.message || e.message || "تعذر تحميل الإعدادات."; }
         finally { this.state.loading=false; }
     }
+    removeCenter(index) { this.state.config.splice(index,1); this.state.saved=false; }
     addCenter() { this.state.config.push({id:0,code:"",manager_name:"",active:true}); }
     async saveConfig() {
-        this.state.error=false; this.state.saved=false;
+        this.state.error=false; this.state.saved=false; this.state.configError="";
+        const rows=this.state.config;
+        const missing=rows.filter(x=>!String(x.code||"").trim() || !Number(x.id));
+        if(missing.length){this.state.error=true;this.state.configError="أكمل الخطة والرمز للمراكز التالية: "+missing.map(x=>this.state.plans.find(p=>p.id===Number(x.id))?.name || "صف بدون خطة").join("، ");return;}
+        if(new Set(rows.map(x=>String(x.code).trim())).size!==rows.length || new Set(rows.map(x=>Number(x.id))).size!==rows.length){this.state.error=true;this.state.configError="يوجد رمز مركز أو خطة تحليلية مكررة.";return;}
         try { this.state.config=await this.orm.call("account.analytic.plan",this.state.configKind==="cost"?"nk_cost_config":"nk_profit_config",[this.state.config.map(x=>({...x,id:Number(x.id)}))]); this.state.saved=true; }
-        catch { this.state.error=true; }
+        catch(e) { this.state.error=true; this.state.configError=e.data?.message || e.message || "تعذر حفظ الإعدادات."; }
     }
     selectCenter(id) {
         if (this.state.selected === id) return;

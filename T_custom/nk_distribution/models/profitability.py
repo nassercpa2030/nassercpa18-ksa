@@ -8,7 +8,7 @@ class AnalyticPlan(models.Model):
     @api.model
     def nk_profit_config(self, values=None):
         if not self.env.user.has_group('base.group_system'):
-            raise AccessError('Only system administrators may configure profitability.')
+            raise AccessError('إدارة مراكز الربحية متاحة لمسؤول النظام فقط.')
         key = 'nk_distribution.centers.%s' % self.env.company.id
         params = self.env['ir.config_parameter']
         if values is not None:
@@ -17,11 +17,11 @@ class AnalyticPlan(models.Model):
             for row in values:
                 plan = self.search([('id', '=', int(row['id']))], limit=1)
                 if not plan or plan.id in seen:
-                    raise ValidationError('Select a unique existing analytic plan.')
+                    raise ValidationError('اختر خطة تحليلية موجودة وغير مكررة لكل صف.')
                 seen.add(plan.id)
                 clean.append({'id': plan.id, 'code': str(row['code']).strip(), 'manager_name': str(row.get('manager_name') or '').strip(), 'active': bool(row.get('active'))})
             if any(not x['code'] for x in clean) or len({x['code'] for x in clean}) != len(clean):
-                raise ValidationError('Center codes must be nonempty and unique.')
+                raise ValidationError('يجب إدخال رمز غير مكرر لكل مركز، بما في ذلك المراكز غير النشطة.')
             costs = json.loads(params.get_param('nk_distribution.cost_centers.%s' % self.env.company.id, '[]'))
             if seen.intersection(int(x['id']) for x in costs):
                 raise ValidationError('الخطة مسجلة ضمن مراكز التكلفة.')
@@ -31,7 +31,7 @@ class AnalyticPlan(models.Model):
     @api.model
     def nk_cost_config(self, values=None):
         if not self.env.user.has_group('base.group_system'):
-            raise AccessError('Only system administrators may configure cost centers.')
+            raise AccessError('إدارة مراكز التكلفة متاحة لمسؤول النظام فقط.')
         key = 'nk_distribution.cost_centers.%s' % self.env.company.id
         params = self.env['ir.config_parameter']
         if values is not None:
@@ -40,11 +40,11 @@ class AnalyticPlan(models.Model):
             for row in values:
                 plan = self.search([('id', '=', int(row['id']))], limit=1)
                 if not plan or plan.id in seen:
-                    raise ValidationError('Select a unique existing analytic plan.')
+                    raise ValidationError('اختر خطة تحليلية موجودة وغير مكررة لكل صف.')
                 seen.add(plan.id)
                 clean.append({'id': plan.id, 'code': str(row['code']).strip(), 'manager_name': str(row.get('manager_name') or '').strip(), 'active': bool(row.get('active'))})
             if any(not x['code'] for x in clean) or len({x['code'] for x in clean}) != len(clean):
-                raise ValidationError('Center codes must be nonempty and unique.')
+                raise ValidationError('يجب إدخال رمز غير مكرر لكل مركز، بما في ذلك المراكز غير النشطة.')
             profit = json.loads(params.get_param('nk_distribution.centers.%s' % self.env.company.id, '[]'))
             if seen.intersection(int(x['id']) for x in profit):
                 raise ValidationError('الخطة مسجلة ضمن مراكز الربحية.')
