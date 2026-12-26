@@ -34,30 +34,98 @@ class AnalyticPlan(models.Model):
         allowed = set(accounts.mapped('plan_id').ids)
         return sorted([x for x in config if x['active'] and x['id'] in allowed], key=lambda x: x['code'])
 
-    @api.model
-    def nk_profit_results(self, center_id, date_from, date_to):
+    def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None):
         start, end = fields.Date.to_date(date_from), fields.Date.to_date(date_to)
         if not start or not end or start > end:
             raise ValidationError('Invalid date range.')
-        allowed = {x['id'] for x in self.nk_profit_centers()}
-        if center_id and center_id not in allowed:
-            raise AccessError('Center not available.')
-        plans = [center_id] if center_id else list(allowed)
-        accounts = self.env['account.analytic.account'].search([('plan_id','in',plans),('company_id','in',[False,self.env.company.id])])
-        ids = set(accounts.ids)
-        if not ids:
-            return []
-        lines = self.env['account.move.line'].search([('company_id','=',self.env.company.id),('parent_state','=','posted'),('date','>=',start),('date','<=',end),'|',('account_id.code','=','61011001'),('account_id.code','=like','410%')])
-        totals = {}
+        general = center_id == 'general'
+        if general:
+            ids = set()
+        else:
+            allowed = {int(x['id']) for x in self.nk_profit_centers()}
+            try:
+                center = int(center_id)
+            except (TypeError, ValueError):
+                raise AccessError('Center not available.')
+            if center != 0 and center not in allowed:
+                raise AccessError('Center not available.')
+            plans = [center] if center else list(allowed)
+            accounts = self.env['account.analytic.account'].search([
+                ('plan_id', 'in', plans),
+                ('company_id', 'in', [False, self.env.company.id]),
+            ])
+            ids = set(accounts.ids)
+        totals, monthly, partners, journals, distributions = {}, {}, {}, {}, {}
+        moves = set()
+        negative = 0
+        if not general and not ids:
+            return {'rows': [], 'months': [], 'partners': [], 'journals': [], 'distributions': [], 'entries': 0, 'negative': 0}
+        lines = self.env['account.move.line'].search([
+            ('company_id', '=', self.env.company.id),
+            ('parent_state', '=', 'posted'),
+            ('date', '>=', start), ('date', '<=', end),
+            '|', ('account_id.code', '=', '61011001'),
+            ('account_id.code', '=like', '410%'),
+        ])
         for line in lines:
-            ratio = 0.0
-            for key, percent in (line.analytic_distribution or {}).items():
-                if ids.intersection(int(x) for x in key.split(',')):
-                    ratio += percent / 100.0
-            if not ratio:
-                continue
+            allocation = line.analytic_distribution or {}
+            if general:
+                # Any analytic allocation, including to an indirect cost plan,
+                # excludes the entire line from General.
+                if allocation:
+                    continue
+                ratio = 1.0
+            else:
+                ratio = 0.0
+                for key, percent in allocation.items():
+                    try:
+                        analytical_ids = {int(x.strip()) for x in str(key).split(',')}
+                        if ids.intersection(analytical_ids):
+                            ratio += float(percent) / 100.0
+                    except (ValueError, TypeError):
+                        continue
+                if not ratio:
+                    continue
             account = line.account_id
             code = account.code
-            row = totals.setdefault(account.id, {'code':code,'name':account.name,'amount':0.0})
-            row['amount'] += line.balance * ratio * (-1 if code == '61011001' else 1)
-        return sorted(totals.values(), key=lambda x:x['code'])
+            amount = line.balance * ratio * (-1 if code == '61011001' else 1)
+            row = totals.setdefault(account.id, {
+                'id': account.id, 'code': code, 'name': account.name, 'amount': 0.0,
+            })
+            row['amount'] += amount
+            if account_code and code != account_code:
+                continue
+            month = line.date.strftime('%Y-%m')
+            monthly[month] = monthly.get(month, 0.0) + amount
+            partner = line.partner_id.display_name if line.partner_id else 'بدون جهة اتصال'
+            partners[partner] = partners.get(partner, 0.0) + amount
+            journal = line.journal_id.display_name if line.journal_id else 'بدون دفتر'
+            journals[journal] = journals.get(journal, 0.0) + amount
+            shape = 'بدون توزيع' if general else ('توزيع مركب' if len(allocation) > 1 or any(',' in str(k) for k in allocation) else 'توزيع مفرد')
+            distributions[shape] = distributions.get(shape, 0.0) + amount
+            moves.add(line.move_id.id)
+            if amount < 0:
+                negative += 1
+        ranked = lambda data: sorted(
+            [{'name': k, 'amount': round(v, 2)} for k, v in data.items()],
+            key=lambda x: abs(x['amount']), reverse=True,
+        )[:8]
+        return {
+            'rows': sorted(totals.values(), key=lambda x: (x['code'], x['id'])),
+            'months': [{'period': k, 'amount': round(v, 2)} for k, v in sorted(monthly.items())],
+            'partners': ranked(partners),
+            'journals': ranked(journals),
+            'distributions': ranked(distributions),
+            'entries': len(moves),
+            'negative': negative,
+        }
+
+    @api.model
+    def nk_profit_results(self, center_id, date_from, date_to):
+        return self._nk_profit_collect(center_id, date_from, date_to)['rows']
+
+    @api.model
+    def nk_profit_insights(self, center_id, date_from, date_to, account_code=None):
+        if account_code and not (account_code == '61011001' or account_code.startswith('410')):
+            raise ValidationError('Unsupported account code.')
+        return self._nk_profit_collect(center_id, date_from, date_to, account_code)
