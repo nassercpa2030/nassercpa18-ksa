@@ -54,9 +54,18 @@
                             </tbody></table>
                             <h5>الحسابات المالية</h5><p class="nk_insight_caption">اختر حسابًا لعرض تفاصيله في البطاقات.</p>
                             <table class="table"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
-                                <tbody><tr t-foreach="state.rows" t-as="r" t-key="r.id" t-att-class="'nk_account_row '+(state.account?.id===r.id?'nk_account_active':'')" t-on-click="() => this.selectAccount(r)">
-                                    <td t-esc="r.code"/><td t-esc="r.name"/><td t-esc="fmt(r.amount)"/>
-                                </tr></tbody>
+                                <tbody><t t-foreach="state.rows" t-as="r" t-key="r.id"><tr t-att-class="'nk_account_row '+(state.account?.id===r.id?'nk_account_active':'')" t-on-click="() => this.selectAccount(r)">
+                                    <td><button type="button" class="btn btn-sm btn-outline-secondary me-2" t-att-aria-expanded="!!state.expanded[r.id]" t-on-click.stop="() => this.toggleDetails(r)" t-esc="state.expanded[r.id] ? '−' : '+'"/><span t-esc="r.code"/></td><td t-esc="r.name"/><td t-esc="fmt(r.amount)"/>
+                                </tr>
+                                <tr t-if="state.expanded[r.id]"><td colspan="3" class="nk_detail_cell">
+                                    <div t-if="state.expanded[r.id].loading">جار تحميل الحركات...</div>
+                                    <div t-elif="state.expanded[r.id].error" class="text-danger">تعذر تحميل الحركات. أغلق القائمة وأعد فتحها.</div>
+                                    <div t-else="" class="nk_detail_scroll">
+                                        <table class="table table-sm nk_detail_table"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th>جهة الاتصال</th><th t-if="hasSaleOrder(r)">أمر البيع</th><th>مدين</th><th>دائن</th><th>الإجمالي (مدين − دائن)</th><th>النسبة التحليلية</th><th>المحمل</th></tr></thead><tbody>
+                                        <tr t-foreach="state.expanded[r.id].rows" t-as="l" t-key="l.id"><td><button class="btn btn-link btn-sm p-0" t-on-click="() => this.openMove(l)" t-esc="l.move_name"/></td><td t-esc="l.date"/><td t-esc="l.partner"/><td t-if="hasSaleOrder(r)" t-esc="l.sale_order"/><td t-esc="fmt(l.debit)"/><td t-esc="fmt(l.credit)"/><td t-esc="fmt(l.total)"/><td t-esc="state.selected === 'general' ? '—' : fmt(l.ratio)+'%'"/><td t-esc="fmt(l.loaded)"/></tr>
+                                        </tbody></table><small>إجمالي المحمل: <strong t-esc="fmt(state.expanded[r.id].rows.reduce((sum,l) => sum+l.loaded,0))"/></small>
+                                    </div>
+                                </td></tr></t></tbody>
                             </table>
                         </t>
                     </section>

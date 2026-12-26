@@ -169,3 +169,8 @@
 .nk_dist_home .nk_profit_layout > .nk_profit_results,.nk_dist_home .nk_profit_layout.nk_insights_closed > .nk_profit_results {grid-column:1;grid-row:2;}
 .nk_dist_home .nk_profit_layout > .nk_insight_panel,.nk_dist_home .nk_profit_layout.nk_insights_closed > .nk_insight_panel {grid-column:1;grid-row:3;}
 }
+
+.nk_dist_home .nk_detail_cell {background:#f7f4f7;padding:8px!important;}
+.nk_dist_home .nk_detail_scroll {overflow-x:auto;max-width:100%;}
+.nk_dist_home .nk_detail_table {font-size:11px!important;white-space:nowrap;}
+.nk_dist_home .nk_detail_table th,.nk_dist_home .nk_detail_table td {padding:5px!important;}

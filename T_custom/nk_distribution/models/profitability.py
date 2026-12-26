@@ -34,7 +34,7 @@ class AnalyticPlan(models.Model):
         allowed = set(accounts.mapped('plan_id').ids)
         return sorted([x for x in config if x['active'] and x['id'] in allowed], key=lambda x: x['code'])
 
-    def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None):
+    def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None, detail_account_id=None):
         start, end = fields.Date.to_date(date_from), fields.Date.to_date(date_to)
         if not start or not end or start > end:
             raise ValidationError('Invalid date range.')
@@ -56,6 +56,7 @@ class AnalyticPlan(models.Model):
             ])
             ids = set(accounts.ids)
         totals, monthly, partners, journals, distributions = {}, {}, {}, {}, {}
+        details = []
         moves = set()
         gross = {}
         negative = 0
@@ -68,6 +69,8 @@ class AnalyticPlan(models.Model):
             '|', ('account_id.code', '=', '61011001'),
             ('account_id.code', '=like', '410%'),
         ])
+        if detail_account_id:
+            lines = lines.filtered(lambda l: l.account_id.id == detail_account_id)
         for line in lines:
             allocation = line.analytic_distribution or {}
             if general:
@@ -94,6 +97,28 @@ class AnalyticPlan(models.Model):
                 'id': account.id, 'code': code, 'name': account.name, 'amount': 0.0,
             })
             row['amount'] += amount
+            if detail_account_id:
+                move = line.move_id
+                order = False
+                if code in ('41031001', '61011001'):
+                    for record, field in ((line, 'sale_order_id'), (move, 'sale_order_id'), (move, 'sale_order_id_finance')):
+                        if field in record._fields:
+                            try:
+                                order = record[field]
+                                if order:
+                                    order = order.display_name
+                                    break
+                            except AccessError:
+                                order = False
+                details.append({
+                    'id': line.id, 'move_id': move.id, 'move_name': move.name,
+                    'date': fields.Date.to_string(line.date),
+                    'partner': line.partner_id.display_name or '',
+                    'sale_order': order or '',
+                    'debit': line.debit, 'credit': line.credit,
+                    'total': line.balance, 'ratio': ratio * 100,
+                    'loaded': amount,
+                })
             if account_code and code != account_code:
                 continue
             month = line.date.strftime('%Y-%m')
@@ -126,6 +151,7 @@ class AnalyticPlan(models.Model):
             'move_ids': sorted(moves),
             'distribution_gross': ranked(gross),
             'negative': negative,
+            'details': sorted(details, key=lambda x: (x['date'], x['id'])),
         }
 
     @api.model
@@ -137,3 +163,11 @@ class AnalyticPlan(models.Model):
         if account_code and not (account_code == '61011001' or account_code.startswith('410')):
             raise ValidationError('Unsupported account code.')
         return self._nk_profit_collect(center_id, date_from, date_to, account_code)
+
+    @api.model
+    def nk_profit_details(self, center_id, date_from, date_to, account_id):
+        account = self.env['account.account'].search([('id', '=', int(account_id))], limit=1)
+        if not account or not (account.code == '61011001' or account.code.startswith('410')):
+            raise AccessError('Account not available.')
+        result = self._nk_profit_collect(center_id, date_from, date_to, detail_account_id=account.id)
+        return result.get('details', [])

@@ -10,13 +10,13 @@ class DistributionDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({page:"home",centers:[],loading:false,error:false,selected:0,rows:[],config:[],plans:[],from:"",to:"",resultError:false,resultReady:false,account:null,insights:null,insightLoading:false,insightError:false,showInsights:true,metric:"profit",month:null});
+        this.state = useState({page:"home",centers:[],loading:false,error:false,selected:0,rows:[],config:[],plans:[],from:"",to:"",resultError:false,resultReady:false,account:null,insights:null,insightLoading:false,insightError:false,showInsights:true,metric:"profit",month:null,expanded:{}});
         this.request = 0;
         this.insightRequest = 0;
     }
     async openProfit() {
         this.state.page="profit"; this.state.loading=true; this.state.error=false;
-        this.state.selected=0; this.state.account=null; this.state.insights=null; this.state.rows=[]; this.state.resultReady=false;
+        this.state.selected=0; this.state.account=null; this.state.insights=null; this.state.rows=[]; this.state.resultReady=false; this.state.expanded={};
         try { this.state.centers=await this.orm.call("account.analytic.plan","nk_profit_centers",[]); }
         catch { this.state.error=true; }
         finally { this.state.loading=false; }
@@ -37,15 +37,29 @@ class DistributionDashboard extends Component {
     }
     selectCenter(id) {
         if (this.state.selected === id) return;
-        this.state.selected=id; this.state.account=null; this.state.rows=[];
+        this.state.expanded={}; this.state.selected=id; this.state.account=null; this.state.rows=[];
         this.state.insights=null; this.state.resultReady=false;
         this.request++; this.insightRequest++;
         if(this.state.from && this.state.to) this.loadResults();
     }
+    async toggleDetails(row) {
+        if(this.state.expanded[row.id]) { delete this.state.expanded[row.id]; return; }
+        this.state.expanded[row.id]={loading:true,rows:[],error:false};
+        const request=this.request;
+        const entry=this.state.expanded[row.id];
+        try {
+            const rows=await this.orm.call("account.analytic.plan","nk_profit_details",[this.state.selected,this.loadedFrom,this.loadedTo,row.id]);
+            if(request===this.request && this.state.expanded[row.id]===entry) {entry.rows=rows;entry.loading=false;}
+        } catch {if(request===this.request && this.state.expanded[row.id]===entry){entry.error=true;entry.loading=false;}}
+    }
+    openMove(line) {
+        return this.action.doAction({type:"ir.actions.act_window",res_model:"account.move",res_id:line.move_id,views:[[false,"form"]],target:"current"});
+    }
+    hasSaleOrder(row){return ["41031001","61011001"].includes(row.code);}
     selectAccount(row) { this.state.account=row; this.loadInsights(); }
     clearAccount() { this.state.account=null; this.loadInsights(); }
     async loadResults() {
-        const request=++this.request;
+        const request=++this.request; this.state.expanded={};
         this.insightRequest++;
         this.state.resultError=false; this.state.resultReady=false;
         this.state.rows=[]; this.state.account=null; this.state.insights=null;
@@ -55,7 +69,7 @@ class DistributionDashboard extends Component {
         const selected=this.state.selected, from=this.state.from, to=this.state.to;
         try {
             const rows=await this.orm.call("account.analytic.plan","nk_profit_results",[selected,from,to]);
-            if(request===this.request){this.state.rows=rows;this.state.resultReady=true;this.loadInsights();}
+            if(request===this.request){this.loadedFrom=from;this.loadedTo=to;this.state.rows=rows;this.state.resultReady=true;this.loadInsights();}
         } catch { if(request===this.request)this.state.resultError=true; }
     }
     async loadInsights() {
@@ -66,7 +80,7 @@ class DistributionDashboard extends Component {
         const selected=this.state.selected;
         const code=this.state.account ? this.state.account.code : null;
         try {
-            const data=await this.orm.call("account.analytic.plan","nk_profit_insights",[selected,this.state.from,this.state.to,code]);
+            const data=await this.orm.call("account.analytic.plan","nk_profit_insights",[selected,this.loadedFrom,this.loadedTo,code]);
             if(request===this.insightRequest)this.state.insights=data;
         }catch{if(request===this.insightRequest)this.state.insightError=true;}
         finally{if(request===this.insightRequest)this.state.insightLoading=false;}
