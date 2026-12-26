@@ -22,6 +22,32 @@ class AnalyticPlan(models.Model):
                 clean.append({'id': plan.id, 'code': str(row['code']).strip(), 'manager_name': str(row.get('manager_name') or '').strip(), 'active': bool(row.get('active'))})
             if any(not x['code'] for x in clean) or len({x['code'] for x in clean}) != len(clean):
                 raise ValidationError('Center codes must be nonempty and unique.')
+            costs = json.loads(params.get_param('nk_distribution.cost_centers.%s' % self.env.company.id, '[]'))
+            if seen.intersection(int(x['id']) for x in costs):
+                raise ValidationError('الخطة مسجلة ضمن مراكز التكلفة.')
+            params.set_param(key, json.dumps(clean, ensure_ascii=False))
+        return json.loads(params.get_param(key, '[]'))
+
+    @api.model
+    def nk_cost_config(self, values=None):
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError('Only system administrators may configure cost centers.')
+        key = 'nk_distribution.cost_centers.%s' % self.env.company.id
+        params = self.env['ir.config_parameter']
+        if values is not None:
+            clean = []
+            seen = set()
+            for row in values:
+                plan = self.search([('id', '=', int(row['id']))], limit=1)
+                if not plan or plan.id in seen:
+                    raise ValidationError('Select a unique existing analytic plan.')
+                seen.add(plan.id)
+                clean.append({'id': plan.id, 'code': str(row['code']).strip(), 'manager_name': str(row.get('manager_name') or '').strip(), 'active': bool(row.get('active'))})
+            if any(not x['code'] for x in clean) or len({x['code'] for x in clean}) != len(clean):
+                raise ValidationError('Center codes must be nonempty and unique.')
+            profit = json.loads(params.get_param('nk_distribution.centers.%s' % self.env.company.id, '[]'))
+            if seen.intersection(int(x['id']) for x in profit):
+                raise ValidationError('الخطة مسجلة ضمن مراكز الربحية.')
             params.set_param(key, json.dumps(clean, ensure_ascii=False))
         return json.loads(params.get_param(key, '[]'))
 

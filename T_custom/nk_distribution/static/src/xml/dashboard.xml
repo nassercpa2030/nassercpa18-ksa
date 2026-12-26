@@ -9,7 +9,7 @@
             <div class="nk_dist_grid">
                 <t t-foreach="tiles" t-as="tile" t-key="tile.id">
                     <button t-if="tile.id === 'profit'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openProfit"><i class="fa fa-pie-chart"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
-                    <button t-elif="tile.id === 'settings'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openSettings"><i class="fa fa-cog"/><h2>الإعدادات</h2><p>إدارة مجموعات الربحية</p></button><div t-else="" class="nk_dist_tile" aria-disabled="true">
+                    <button t-elif="tile.id === 'settings'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openSettings"><i class="fa fa-cog"/><h2>الإعدادات</h2><p>إدارة مراكز الربحية والتكلفة</p></button><div t-else="" class="nk_dist_tile" aria-disabled="true">
                         <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
                         <h2 t-esc="tile.title"/>
                         <p t-esc="tile.description"/>
@@ -18,9 +18,18 @@
                 </t>
             </div>
             <p class="nk_dist_note">المرحلة الثانية: اختيار مركز الربحية. لا توجد عمليات مالية مفعلة.</p></t>
-            <t t-elif="state.page === 'settings'">
-                <div class="nk_dist_header"><h1>إدارة مجموعات الربحية</h1></div>
+            <t t-elif="state.page === 'settingsMenu'">
+                <div class="nk_dist_header"><h1>الإعدادات</h1></div>
                 <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
+                <div class="nk_dist_grid">
+                    <button class="nk_dist_tile nk_dist_click" t-on-click="() => this.openCenterSettings('profit')"><i class="fa fa-pie-chart"/><h2>مراكز الربحية</h2><p>إدارة مجموعات الربحية</p></button>
+                    <button class="nk_dist_tile nk_dist_click" t-on-click="() => this.openCenterSettings('cost')"><i class="fa fa-sitemap"/><h2>مراكز التكلفة</h2><p>إدارة مجموعات التكلفة</p></button>
+                </div>
+            </t>
+            <t t-elif="state.page === 'settings'">
+                <div class="nk_dist_header"><h1 t-esc="state.configKind === 'cost' ? 'إدارة مراكز التكلفة' : 'إدارة مراكز الربحية'"/></div>
+                <button class="btn btn-secondary mb-3" t-on-click="openSettings">الإعدادات</button>
+                <p t-if="state.saved" class="text-success">تم الحفظ.</p>
                 <p t-if="state.error" class="text-danger">تعذر القراءة أو الحفظ. إدارة المجموعات لمسؤول النظام فقط.</p>
                 <t t-if="!state.loading">
                     <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th></tr></thead><tbody>

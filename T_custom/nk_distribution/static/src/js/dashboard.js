@@ -29,18 +29,20 @@ class DistributionDashboard extends Component {
         catch { this.state.error=true; }
         finally { this.state.loading=false; }
     }
-    async openSettings() {
+    openSettings() { this.state.page="settingsMenu"; }
+    async openCenterSettings(kind) { 
+        this.state.saved=false; this.state.configKind=kind; this.state.config=[]; this.state.plans=[];
         this.state.page="settings"; this.state.error=false; this.state.loading=true;
         try {
-            this.state.config=await this.orm.call("account.analytic.plan","nk_profit_config",[]);
+            this.state.config=await this.orm.call("account.analytic.plan",this.state.configKind==="cost"?"nk_cost_config":"nk_profit_config",[]);
             this.state.plans=await this.orm.searchRead("account.analytic.plan",[],["name"]);
         } catch { this.state.error=true; }
         finally { this.state.loading=false; }
     }
     addCenter() { this.state.config.push({id:0,code:"",manager_name:"",active:true}); }
     async saveConfig() {
-        this.state.error=false;
-        try { this.state.config=await this.orm.call("account.analytic.plan","nk_profit_config",[this.state.config.map(x=>({...x,id:Number(x.id)}))]); }
+        this.state.error=false; this.state.saved=false;
+        try { this.state.config=await this.orm.call("account.analytic.plan",this.state.configKind==="cost"?"nk_cost_config":"nk_profit_config",[this.state.config.map(x=>({...x,id:Number(x.id)}))]); this.state.saved=true; }
         catch { this.state.error=true; }
     }
     selectCenter(id) {
