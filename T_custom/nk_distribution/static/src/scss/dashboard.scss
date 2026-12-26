@@ -96,3 +96,35 @@
     .nk_dist_home .nk_center_button {min-width:76px;}
     .nk_dist_home .nk_profit_layout .nk_insight_panel {grid-column:auto;}
 }
+
+/* The insight column must not inherit the old sticky center-sidebar styling. */
+.nk_dist_home .nk_profit_layout .nk_insight_panel {
+    position: static;
+    top: auto;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+}
+.nk_dist_home .nk_profit_layout.nk_insights_closed {
+    grid-template-columns: minmax(105px,15fr) minmax(0,85fr);
+}
+.nk_dist_home .nk_profit_layout.nk_insights_closed .nk_insight_panel {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    position: relative;
+    z-index: 1;
+}
+.nk_dist_home .nk_profit_layout.nk_insights_closed .nk_insight_panel .nk_insight_head {
+    margin: 0;
+}
+.nk_dist_home .nk_profit_layout.nk_insights_closed .nk_insight_panel .nk_insight_head strong {display: none;}
+.nk_dist_home .nk_profit_layout.nk_insights_closed .nk_profit_results {grid-column:2;grid-row:1;}
+@media(max-width:850px){
+    .nk_dist_home .nk_profit_layout.nk_insights_closed {grid-template-columns:120px minmax(0,1fr);}
+}
+@media(max-width:600px){
+    .nk_dist_home .nk_profit_layout.nk_insights_closed {grid-template-columns:1fr;}
+    .nk_dist_home .nk_profit_layout.nk_insights_closed .nk_profit_results,
+    .nk_dist_home .nk_profit_layout.nk_insights_closed .nk_insight_panel {grid-column:1;grid-row:auto;}
+}

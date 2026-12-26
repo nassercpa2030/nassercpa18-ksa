@@ -33,7 +33,7 @@
                 <div class="nk_dist_header"><h1>الربحية المباشرة</h1></div>
                 <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
                 <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error" class="text-danger">تعذر تحميل المراكز.</p>
-                <div t-else="" class="nk_profit_layout" dir="rtl">
+                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" dir="rtl">
                     <aside class="nk_profit_centers">
                         <button type="button" t-att-class="'nk_center_button '+(state.selected===0?'nk_selected':'')" t-on-click="() => this.selectCenter(0)">الكل</button>
                         <button t-foreach="state.centers" t-as="c" t-key="c.id" type="button" t-att-class="'nk_center_button '+(state.selected===c.id?'nk_selected':'')" t-on-click="() => this.selectCenter(c.id)"><strong t-esc="c.code"/><small t-esc="c.manager_name"/></button>
