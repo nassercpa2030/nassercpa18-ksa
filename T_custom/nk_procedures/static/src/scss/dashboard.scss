@@ -93,3 +93,12 @@
 .nk-guide-image-viewer img { display: block; max-width: 100%; max-height: 65vh; width: auto; height: auto; object-fit: contain; }
 .nk-guide-image-viewer.nk-guide-image-zoomed { display: block; }
 .nk-guide-image-viewer.nk-guide-image-zoomed img { max-width: none; max-height: none; margin: auto; }
+
+.nk-guide-dashboard {
+    .nk-guide-step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 20px; align-items: start; }
+    .nk-guide-step-text { display: flex; align-items: flex-start; gap: 14px; }
+    .nk-guide-step-copy { flex: 1; min-width: 0; }
+    .nk-guide-step-files { margin-top: 0; align-items: flex-start; min-width: 0; }
+    .nk-guide-file { min-width: 0; }
+    @media (max-width: 700px) { .nk-guide-step { grid-template-columns: minmax(0, 1fr); } }
+}
