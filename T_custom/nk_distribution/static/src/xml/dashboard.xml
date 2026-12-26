@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="nk_distribution.Dashboard">
-        <div class="nk_dist_home" t-att-dir="direction">
+        <div class="nk_dist_home" dir="rtl" style="direction:rtl !important;">
             <t t-if="state.page === 'home'"><div class="nk_dist_header">
                 <i class="fa fa-pie-chart" aria-hidden="true"/>
                 <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
@@ -23,7 +23,7 @@
                 <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
                 <p t-if="state.error" class="text-danger">تعذر القراءة أو الحفظ. إدارة المجموعات لمسؤول النظام فقط.</p>
                 <t t-if="!state.loading">
-                    <table class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th></tr></thead><tbody>
+                    <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th></tr></thead><tbody>
                     <tr t-foreach="state.config" t-as="c" t-key="c_index"><td><select class="form-select" t-model="c.id"><option value="0">اختر الخطة</option><option t-foreach="state.plans" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></td><td><input class="form-control" t-model="c.code"/></td><td><input class="form-control" t-model="c.manager_name"/></td><td><input type="checkbox" t-model="c.active"/></td></tr>
                     </tbody></table>
                     <button class="btn btn-secondary me-2" t-on-click="addCenter">إضافة مجموعة</button><button class="btn btn-primary" t-on-click="saveConfig">حفظ</button>
@@ -33,7 +33,7 @@
                 <div class="nk_dist_header nk_profit_header"><h1>الربحية المباشرة</h1></div>
                 <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
                 <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error" class="text-danger">تعذر تحميل المراكز.</p>
-                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" t-att-dir="direction">
+                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" dir="rtl" style="direction:rtl !important;">
                     <aside class="nk_profit_centers">
                         <button type="button" t-att-class="'nk_center_button '+(state.selected===0?'nk_selected':'')" t-on-click="() => this.selectCenter(0)">الكل</button>
                         <button t-foreach="state.centers" t-as="c" t-key="c.id" type="button" t-att-class="'nk_center_button '+(state.selected===c.id?'nk_selected':'')" t-on-click="() => this.selectCenter(c.id)"><strong t-esc="c.code"/><small t-esc="c.manager_name"/></button>
@@ -45,24 +45,24 @@
                         <p t-if="!state.centers.length and state.selected !== 'general'">لا توجد مجموعات نشطة. يمكن فتح «عام» دون إعداد مراكز.</p>
                         <p t-if="state.resultError" class="text-danger">تعذر احتساب النتائج ضمن صلاحيات المستخدم أو الفترة المحددة.</p>
                         <t t-if="state.resultReady">
-                            <table class="table"><tbody>
-                                <tr><th>الإيرادات</th><td t-esc="fmt(revenue)"/></tr>
-                                <tr><th>تكلفة مباشرة</th><td t-esc="fmt(-direct)"/></tr>
-                                <tr class="table-light"><th>صافي الإيراد</th><td t-esc="fmt(revenue-direct)"/></tr>
-                                <tr><th>مصاريف مباشرة</th><td t-esc="fmt(-expenses)"/></tr>
-                                <tr class="table-light"><th>صافي الربحية المباشرة قبل التوزيع</th><td t-esc="fmt(revenue-direct-expenses)"/></tr>
+                            <table dir="rtl" style="direction:rtl !important;" class="table"><tbody>
+                                <tr><th>الإيرادات</th><td dir="ltr" t-esc="fmt(revenue)"/></tr>
+                                <tr><th>تكلفة مباشرة</th><td dir="ltr" t-esc="fmt(-direct)"/></tr>
+                                <tr class="table-light"><th>صافي الإيراد</th><td dir="ltr" t-esc="fmt(revenue-direct)"/></tr>
+                                <tr><th>مصاريف مباشرة</th><td dir="ltr" t-esc="fmt(-expenses)"/></tr>
+                                <tr class="table-light"><th>صافي الربحية المباشرة قبل التوزيع</th><td dir="ltr" t-esc="fmt(revenue-direct-expenses)"/></tr>
                             </tbody></table>
                             <h5>الحسابات المالية</h5><p class="nk_insight_caption">اختر حسابًا لعرض تفاصيله في البطاقات.</p>
-                            <table class="table"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
+                            <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
                                 <tbody><t t-foreach="state.rows" t-as="r" t-key="r.id"><tr t-att-class="'nk_account_row '+(state.account?.id===r.id?'nk_account_active':'')" t-on-click="() => this.selectAccount(r)">
-                                    <td><button type="button" class="btn btn-sm btn-outline-secondary nk_expand" t-att-aria-expanded="!!state.expanded[r.id]" t-on-click.stop="() => this.toggleDetails(r)" t-esc="state.expanded[r.id] ? '−' : '+'"/><span t-esc="r.code"/></td><td t-esc="r.name"/><td t-esc="fmt(r.amount)"/>
+                                    <td><button type="button" class="btn btn-sm btn-outline-secondary nk_expand" t-att-aria-expanded="!!state.expanded[r.id]" t-on-click.stop="() => this.toggleDetails(r)" t-esc="state.expanded[r.id] ? '−' : '+'"/><span dir="ltr" t-esc="r.code"/></td><td t-esc="r.name"/><td dir="ltr" t-esc="fmt(r.amount)"/>
                                 </tr>
                                 <tr t-if="state.expanded[r.id]"><td colspan="3" class="nk_detail_cell">
                                     <div t-if="state.expanded[r.id].loading">جار تحميل الحركات...</div>
                                     <div t-elif="state.expanded[r.id].error" class="text-danger">تعذر تحميل الحركات. أغلق القائمة وأعد فتحها.</div>
                                     <div t-else="" class="nk_detail_scroll">
-                                        <table class="table table-sm nk_detail_table"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th t-if="!hidePartner(r)">جهة الاتصال</th><th t-if="hasSaleOrder(r)">أمر البيع</th><th>مدين</th><th>دائن</th><th>الإجمالي (مدين − دائن)</th><th>النسبة التحليلية</th><th>المحمل</th></tr></thead><tbody>
-                                        <tr t-foreach="state.expanded[r.id].rows" t-as="l" t-key="l.id"><td><button class="btn btn-link btn-sm p-0" t-on-click="() => this.openMove(l)" t-esc="l.move_name"/></td><td t-esc="l.date"/><td t-if="!hidePartner(r)" t-esc="l.partner"/><td t-if="hasSaleOrder(r)"><button t-if="l.sale_order_id" type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.openSaleOrder(l)" t-esc="l.sale_order"/><span t-else="" t-esc="l.sale_order"/></td><td t-esc="fmt(l.debit)"/><td t-esc="fmt(l.credit)"/><td t-esc="fmt(l.total)"/><td t-esc="state.selected === 'general' ? '—' : fmt(l.ratio)+'%'"/><td t-esc="fmt(l.loaded)"/></tr>
+                                        <table dir="rtl" style="direction:rtl !important;" class="table table-sm nk_detail_table"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th t-if="!hidePartner(r)">جهة الاتصال</th><th t-if="hasSaleOrder(r)">أمر البيع</th><th>مدين</th><th>دائن</th><th>الإجمالي (مدين − دائن)</th><th>النسبة التحليلية</th><th>المحمل</th></tr></thead><tbody>
+                                        <tr t-foreach="state.expanded[r.id].rows" t-as="l" t-key="l.id"><td><button dir="ltr" class="btn btn-link btn-sm p-0" t-on-click="() => this.openMove(l)" t-esc="l.move_name"/></td><td dir="ltr" t-esc="l.date"/><td t-if="!hidePartner(r)" t-esc="l.partner"/><td t-if="hasSaleOrder(r)"><button dir="ltr" t-if="l.sale_order_id" type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.openSaleOrder(l)" t-esc="l.sale_order"/><span t-else="" t-esc="l.sale_order"/></td><td dir="ltr" t-esc="fmt(l.debit)"/><td dir="ltr" t-esc="fmt(l.credit)"/><td dir="ltr" t-esc="fmt(l.total)"/><td dir="ltr" t-esc="state.selected === 'general' ? '—' : fmt(l.ratio)+'%'"/><td dir="ltr" t-esc="fmt(l.loaded)"/></tr>
                                         </tbody></table><small>إجمالي المحمل: <strong t-esc="fmt(state.expanded[r.id].rows.reduce((sum,l) => sum+l.loaded,0))"/></small>
                                     </div>
                                 </td></tr></t></tbody>

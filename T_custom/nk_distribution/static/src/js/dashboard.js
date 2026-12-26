@@ -1,7 +1,6 @@
 /** @odoo-module **/
 import { Component, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { localization } from "@web/core/l10n/localization";
 
 import { useService } from "@web/core/utils/hooks";
 
@@ -136,7 +135,7 @@ class DistributionDashboard extends Component {
     get expenses(){return this.state.rows.filter(x=>x.code.startsWith("410") && x.code!=="41031001").reduce((s,x)=>s+x.amount,0);}
     fmt(v){return Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
     home() { this.request++; this.insightRequest++; this.state.page = "home"; }
-    get direction() { return localization.direction === "rtl" ? "rtl" : "ltr"; }
+    get direction() { return "rtl"; }
     get tiles() {
         return [
             {id: "profit", title: "الربحية", description: "تقارير مراكز الربحية والتكاليف المباشرة", icon: "fa-pie-chart"},

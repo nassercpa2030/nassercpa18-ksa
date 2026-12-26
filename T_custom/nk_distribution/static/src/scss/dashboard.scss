@@ -204,3 +204,9 @@
 .nk_dist_home .nk_profit_layout[dir] > .nk_profit_results {grid-column:1;grid-row:2;}
 .nk_dist_home .nk_profit_layout[dir] > .nk_insight_panel,.nk_dist_home .nk_profit_layout[dir].nk_insights_closed > .nk_insight_panel {grid-column:1;grid-row:3;}
 }
+
+/* Explicit logical RTL layout, independent of the user's Odoo language. */
+.nk_dist_home .nk_profit_layout[dir="rtl"] { direction: inherit; }
+.nk_dist_home .nk_profit_layout[dir="rtl"] > * { direction: inherit; text-align: start; }
+.nk_dist_home .nk_profit_results table[dir="rtl"] { direction: inherit; }
+.nk_dist_home .nk_profit_results [dir="ltr"] { unicode-bidi: isolate; }
