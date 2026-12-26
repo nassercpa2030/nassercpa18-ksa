@@ -1,9 +1,10 @@
 /** @odoo-module **/
-import { Component, useState } from "@odoo/owl";
+import { Component, useState, onMounted, useRef } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 
 import { useService } from "@web/core/utils/hooks";
 
+let returnSnapshot = null;
 class DistributionDashboard extends Component {
     static template = "nk_distribution.Dashboard";
     setup() {
@@ -12,6 +13,14 @@ class DistributionDashboard extends Component {
         this.state = useState({page:"home",centers:[],loading:false,error:false,selected:0,rows:[],config:[],plans:[],from:"",to:"",resultError:false,resultReady:false,account:null,insights:null,insightLoading:false,insightError:false,showInsights:true,metric:"profit",month:null,expanded:{}});
         this.request = 0;
         this.insightRequest = 0;
+        this.root = useRef("dashboardRoot");
+        const snapshot = returnSnapshot;
+        returnSnapshot = null;
+        if (snapshot) {
+            Object.assign(this.state, snapshot.state);
+            this.loadedFrom = snapshot.loadedFrom; this.loadedTo = snapshot.loadedTo;
+            onMounted(() => { for (const [selector, top] of snapshot.scroll) { const el = this.root.el?.querySelector(selector); if (el) el.scrollTop = top; } });
+        }
     }
     async openProfit() {
         this.state.page="profit"; this.state.loading=true; this.state.error=false;
@@ -52,11 +61,19 @@ class DistributionDashboard extends Component {
             if(request===this.request && this.state.expanded[row.id]===entry) {entry.rows=rows;entry.loading=false;}
         } catch {if(request===this.request && this.state.expanded[row.id]===entry){entry.error=true;entry.loading=false;}}
     }
+    rememberNavigation() {
+        const state = JSON.parse(JSON.stringify(this.state));
+        for (const [id, entry] of Object.entries(state.expanded)) if (entry.loading) delete state.expanded[id];
+        state.insightLoading = false;
+        returnSnapshot = {state, loadedFrom:this.loadedFrom, loadedTo:this.loadedTo, scroll:[".nk_profit_results",".nk_insight_panel",".nk_profit_centers"].map(selector=>[selector,this.root.el?.querySelector(selector)?.scrollTop||0])};
+    }
     openSaleOrder(line) {
         if (!line.sale_order_id) return;
+        this.rememberNavigation();
         return this.action.doAction({type:'ir.actions.act_window',res_model:'sale.order',res_id:line.sale_order_id,views:[[false,'form']],target:'current'});
     }
     openMove(line) {
+        this.rememberNavigation();
         return this.action.doAction({type:"ir.actions.act_window",res_model:"account.move",res_id:line.move_id,views:[[false,"form"]],target:"current"});
     }
     hidePartner(row){return /^4104101[0-9]$/.test(row.code) && /إهلاك|اهلاك|استهلاك/.test(row.name);}
@@ -133,7 +150,7 @@ class DistributionDashboard extends Component {
     }
     openEntries(){
         const ids=this.state.insights?.move_ids||[];
-        if(ids.length)this.action.doAction({type:"ir.actions.act_window",name:"القيود المصدرية",res_model:"account.move",views:[[false,"list"],[false,"form"]],domain:[["id","in",ids]],target:"current"});
+        if(ids.length){this.rememberNavigation();this.action.doAction({type:"ir.actions.act_window",name:"القيود المصدرية",res_model:"account.move",views:[[false,"list"],[false,"form"]],domain:[["id","in",ids]],target:"current"});}
     }
     get partnerBars(){
         const xs=(this.state.insights?.partners||[]).filter(x=>Math.abs(x.amount)>=0.005);
@@ -149,7 +166,7 @@ class DistributionDashboard extends Component {
     get direct(){return this.state.rows.filter(x=>x.code==="41031001").reduce((s,x)=>s+x.amount,0);}
     get expenses(){return this.state.rows.filter(x=>x.code.startsWith("410") && x.code!=="41031001").reduce((s,x)=>s+x.amount,0);}
     fmt(v){return Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
-    home() { this.request++; this.insightRequest++; this.state.page = "home"; }
+    home() { returnSnapshot=null; this.request++; this.insightRequest++; this.state.page = "home"; }
     get direction() { return "rtl"; }
     get tiles() {
         return [

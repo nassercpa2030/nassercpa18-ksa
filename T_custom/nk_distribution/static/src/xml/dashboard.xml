@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="nk_distribution.Dashboard">
-        <div t-att-class="'nk_dist_home '+(state.page === 'profit' ? 'nk_profit_screen' : '')" dir="rtl" style="direction:rtl !important;">
+        <div t-ref="dashboardRoot" t-att-class="'nk_dist_home '+(state.page === 'profit' ? 'nk_profit_screen' : '')" dir="rtl" style="direction:rtl !important;">
             <t t-if="state.page === 'home'"><div class="nk_dist_header">
                 <i class="fa fa-pie-chart" aria-hidden="true"/>
                 <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
@@ -40,8 +40,8 @@
                         <button type="button" t-att-class="'nk_center_button '+(state.selected==='general'?'nk_selected':'')" t-on-click="() => this.selectCenter('general')">عام<small>بلا توزيع تحليلي</small></button>
                     </aside>
                     <section class="nk_profit_results">
-                        <h4 t-esc="centerTitle"/>
-                        <div class="d-flex gap-2 flex-wrap mb-3"><label>من <input type="date" class="form-control" t-model="state.from"/></label><label>إلى <input type="date" class="form-control" t-model="state.to"/></label><button class="btn btn-primary align-self-end" t-on-click="loadResults">عرض النتائج</button></div>
+                        <div class="nk_results_sticky"><h4 t-esc="centerTitle"/>
+                        <div class="d-flex gap-2 flex-wrap mb-3"><label>من <input type="date" class="form-control" t-model="state.from"/></label><label>إلى <input type="date" class="form-control" t-model="state.to"/></label><button class="btn btn-primary align-self-end" t-on-click="loadResults">عرض النتائج</button></div><small t-if="state.resultReady" class="nk_loaded_period" dir="ltr" t-esc="loadedFrom + ' — ' + loadedTo"/></div>
                         <p t-if="!state.centers.length and state.selected !== 'general'">لا توجد مجموعات نشطة. يمكن فتح «عام» دون إعداد مراكز.</p>
                         <p t-if="state.resultError" class="text-danger">تعذر احتساب النتائج ضمن صلاحيات المستخدم أو الفترة المحددة.</p>
                         <t t-if="state.resultReady">
@@ -119,8 +119,8 @@
                                     <div class="d-flex justify-content-between mb-2"><strong t-esc="state.insights.negative"/><small>حركات بأثر سالب</small></div>
                                     <div t-if="state.account and state.selected !== 'general' and distributionParts.length">
 <h5>طبيعة التوزيع التحليلي</h5>
-<div class="nk_distribution_ring" t-att-style="'background:'+distributionGradient"><span>التوزيع</span></div>
-<div class="nk_distribution_breakdown"><div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div></div>
+<div class="nk_distribution_visual"><div class="nk_distribution_ring" t-att-style="'background:'+distributionGradient"><span>التوزيع</span></div>
+<div class="nk_distribution_breakdown"><div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div></div></div>
 <small>النسب على مجموع القيم المطلقة للحركات.</small></div>
                                     <p class="nk_insight_caption mb-0">«عام» للحركات بدون أي توزيع تحليلي فقط، ولا يشمل مراكز التوزيع غير المباشر.</p>
                                 </div>
