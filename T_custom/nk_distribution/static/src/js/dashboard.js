@@ -44,6 +44,7 @@ class DistributionDashboard extends Component {
     }
     async toggleDetails(row) {
         if(this.state.expanded[row.id]) { delete this.state.expanded[row.id]; return; }
+        this.selectAccount(row);
         this.state.expanded[row.id]={loading:true,rows:[],error:false};
         const request=this.request;
         const entry=this.state.expanded[row.id];
@@ -55,6 +56,7 @@ class DistributionDashboard extends Component {
     openMove(line) {
         return this.action.doAction({type:"ir.actions.act_window",res_model:"account.move",res_id:line.move_id,views:[[false,"form"]],target:"current"});
     }
+    hidePartner(row){return /^4104101[0-9]$/.test(row.code) && /إهلاك|اهلاك|استهلاك/.test(row.name);}
     hasSaleOrder(row){return ["41031001","61011001"].includes(row.code);}
     selectAccount(row) { this.state.account=row; this.loadInsights(); }
     clearAccount() { this.state.account=null; this.loadInsights(); }

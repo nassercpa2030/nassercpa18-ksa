@@ -174,3 +174,33 @@
 .nk_dist_home .nk_detail_scroll {overflow-x:auto;max-width:100%;}
 .nk_dist_home .nk_detail_table {font-size:11px!important;white-space:nowrap;}
 .nk_dist_home .nk_detail_table th,.nk_dist_home .nk_detail_table td {padding:5px!important;}
+
+/* Logical grid placement: Odoo RTL asset processing must not mirror explicit columns twice. */
+.nk_dist_home .nk_profit_layout[dir] {direction:inherit;grid-template-columns:minmax(105px,15fr) minmax(0,55fr) minmax(215px,30fr);}
+.nk_dist_home .nk_profit_layout[dir] > .nk_profit_centers {grid-column:1;grid-row:1;}
+.nk_dist_home .nk_profit_layout[dir] > .nk_profit_results {grid-column:2;grid-row:1;}
+.nk_dist_home .nk_profit_layout[dir] > .nk_insight_panel {grid-column:3;grid-row:1;position:sticky;top:8px;max-height:calc(100vh - 120px);overflow:auto;}
+.nk_dist_home .nk_profit_layout[dir="rtl"] {direction:rtl;}
+.nk_dist_home .nk_profit_layout[dir="ltr"] {direction:ltr;}
+.nk_dist_home .nk_profit_layout[dir] th,.nk_dist_home .nk_profit_layout[dir] td {text-align:start;}
+.nk_dist_home .nk_expand {margin-inline-end:6px;}
+.nk_dist_home .nk_profit_layout[dir] .nk_month_plot {direction:inherit;}
+.nk_dist_home .nk_detail_table td,.nk_dist_home .nk_month_item small {unicode-bidi:isolate;}
+.nk_dist_home .nk_insight_card {padding:8px;margin-bottom:6px;}
+.nk_dist_home .nk_insight_card h5 {margin-bottom:5px;}
+.nk_dist_home .nk_month_axis {height:82px;}
+.nk_dist_home .nk_bar_row {margin-bottom:5px;}
+.nk_dist_home .nk_distribution_ring {width:68px;height:68px;margin:5px auto;}
+.nk_dist_home .nk_distribution_ring span {width:48px;height:48px;}
+.nk_dist_home .nk_profit_layout[dir].nk_insights_closed {grid-template-columns:minmax(105px,15fr) minmax(0,85fr);}
+.nk_dist_home .nk_profit_layout[dir].nk_insights_closed > .nk_insight_panel {grid-column:2;grid-row:1;justify-self:end;position:relative;top:0;}
+@media(max-width:850px){
+.nk_dist_home .nk_profit_layout[dir],.nk_dist_home .nk_profit_layout[dir].nk_insights_closed {grid-template-columns:120px minmax(0,1fr);}
+.nk_dist_home .nk_profit_layout[dir] > .nk_insight_panel {grid-column:1/-1;grid-row:2;position:static;max-height:none;}
+}
+@media(max-width:600px){
+.nk_dist_home .nk_profit_layout[dir],.nk_dist_home .nk_profit_layout[dir].nk_insights_closed {grid-template-columns:1fr;}
+.nk_dist_home .nk_profit_layout[dir] > .nk_profit_centers {grid-column:1;grid-row:1;}
+.nk_dist_home .nk_profit_layout[dir] > .nk_profit_results {grid-column:1;grid-row:2;}
+.nk_dist_home .nk_profit_layout[dir] > .nk_insight_panel,.nk_dist_home .nk_profit_layout[dir].nk_insights_closed > .nk_insight_panel {grid-column:1;grid-row:3;}
+}
