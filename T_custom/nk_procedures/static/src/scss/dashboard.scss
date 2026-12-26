@@ -77,7 +77,7 @@
     .nk-guide-step { padding: 18px 0; }
     .nk-guide-step:last-of-type { border-bottom: 0; }
     .nk-guide-number { width: 36px; height: 36px; font-weight: 700; }
-    .nk-guide-execute { font-size: 17px; font-weight: 700; padding: 12px 24px; }
+    .nk-guide-execute { font-size: 17px; font-weight: 700; padding: 12px 24px; background-color: #198754; border-color: #198754; color: white; &:hover, &:focus { background-color: #157347; border-color: #146c43; color: white; } }
     .nk-guide-step-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
     .nk-guide-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; border: 1px solid #c8bfc6; border-radius: 8px; padding: 10px; }
     .nk-guide-file img { display: block; max-width: 100%; width: 240px; max-height: 180px; object-fit: contain; }
