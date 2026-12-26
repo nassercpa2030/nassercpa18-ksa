@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="nk_procedures.Dashboard">
+<div class="nk-guide-dashboard" t-att-dir="direction">
+    <header class="nk-guide-hero"><h1>دليل المهام والإجراءات</h1><p>مرجع العمل اليومي والإجراءات والضوابط الرقابية</p></header>
+    <div class="nk-guide-toolbar">
+        <button class="btn btn-light" t-on-click="home"><i class="fa fa-home"/> الرئيسية</button>
+        <button class="btn btn-secondary" t-on-click="openAll">جميع المهام</button>
+        <input t-if="!state.detail" type="search" class="form-control" placeholder="البحث عن مهمة أو مجال عمل..." aria-label="البحث" t-model="state.query"/>
+    </div>
+    <p t-if="state.error" class="alert alert-warning">تعذر تحميل الدليل. أعد تحميل الصفحة.</p>
+    <t t-if="state.detail">
+        <button class="btn btn-light mb-3" t-on-click="back"><i t-att-class="direction === 'rtl' ? 'fa fa-arrow-right' : 'fa fa-arrow-left'"/> العودة للمهام</button>
+        <article class="nk-guide-detail">
+            <div class="nk-guide-detail-head">
+                <div><small t-esc="state.detail.category_id ? state.detail.category_id[1] : ''"/><h2 t-esc="state.detail.name"/><p t-if="state.detail.responsible">المسؤول: <t t-esc="state.detail.responsible"/></p></div>
+                <button t-if="state.detail.has_action" class="btn btn-primary nk-guide-execute" t-att-disabled="state.busy" t-on-click="execute"><i class="fa fa-external-link"/> تنفيذ الإجراء</button>
+            </div>
+            <section class="nk-guide-panel"><h3>وصف الإجراء</h3><div t-if="state.detail.description" class="nk-guide-richtext" t-out="html(state.detail.description)"/><p t-else="">لم يحدد وصف بعد.</p></section>
+            <div class="nk-guide-detail-columns">
+            <section class="nk-guide-panel"><h3>خطوات التنفيذ</h3>
+                <div t-foreach="state.steps" t-as="step" t-key="step.id" class="nk-guide-step"><div class="nk-guide-step-text"><span class="nk-guide-number" t-esc="step_index + 1"/><div class="nk-guide-step-copy"><strong t-esc="step.name"/><div t-if="step.description" class="nk-guide-richtext" t-out="html(step.description)"/></div></div><div t-if="step.files and step.files.length" class="nk-guide-step-files"><t t-foreach="step.files" t-as="file" t-key="file.id"><button t-if="file.mimetype and file.mimetype.startsWith('image/')" type="button" class="nk-guide-file nk-guide-image-button" t-on-click="() => this.showImage(file)" aria-label="عرض الصورة"><img t-att-src="'/web/image/ir.attachment/' + file.id + '/datas'" t-att-alt="file.name" loading="lazy"/></button><a t-else="" t-att-href="'/web/content/' + file.id + '?download=true'" class="nk-guide-file"><i class="fa fa-paperclip"/><span t-esc="file.name"/></a></t></div></div>
+                <p t-if="!state.steps.length">لم تحدد خطوات بعد.</p>
+            </section>
+            <div class="nk-guide-pair">
+                <section class="nk-guide-panel"><h3><i class="fa fa-file-text-o"/> المستندات المطلوبة</h3><div t-if="state.detail.requirements" class="nk-guide-richtext" t-out="html(state.detail.requirements)"/><p t-else="">لم تحدد مستندات بعد.</p></section>
+                <section class="nk-guide-panel"><h3><i class="fa fa-shield"/> الضوابط الرقابية</h3><div t-if="state.detail.controls" class="nk-guide-richtext" t-out="html(state.detail.controls)"/><p t-else="">لم تحدد ضوابط بعد.</p></section>
+            </div>
+            </div>
+        </article>
+    </t>
+    <t t-else="">
+        <div t-if="!state.category and !state.all" class="nk-guide-grid">
+            <button t-foreach="categories" t-as="category" t-key="category.id" class="nk-guide-card" t-on-click="() => this.openCategory(category.id)">
+                <i t-att-class="'fa ' + category.icon" aria-hidden="true"/><strong t-esc="category.name"/><span><t t-esc="count(category.id)"/> مهمة</span>
+            </button>
+        </div>
+        <section t-if="state.category or state.all or state.query.trim()">
+            <h2 class="mb-3" t-esc="state.category ? state.category.name : (state.all ? 'جميع المهام' : 'نتائج البحث')"/>
+            <div class="nk-guide-grid">
+                <button t-foreach="matchingTasks" t-as="task" t-key="task.id" class="nk-guide-card nk-guide-task-card" t-att-disabled="state.busy" t-on-click="() => this.openTask(task.id)">
+                    <i class="fa fa-list-alt"/><strong t-esc="task.name"/><span t-if="task.responsible" t-esc="task.responsible"/><span>عرض الإجراء <i t-att-class="direction === 'rtl' ? 'fa fa-angle-left' : 'fa fa-angle-right'"/></span>
+                </button>
+            </div>
+            <p t-if="!matchingTasks.length" class="nk-guide-panel">لا توجد مهام مطابقة.</p>
+        </section>
+    </t>
+</div>
+</t>
+<t t-name="nk_procedures.ImageDialog">
+    <Dialog title="'عرض الصورة'" size="'xl'">
+        <div class="nk-guide-image-viewer" t-att-class="state.zoom ? 'nk-guide-image-zoomed' : ''">
+            <img t-att-src="'/web/content/' + props.file.id" t-att-alt="props.file.name"/>
+        </div>
+        <t t-set-slot="footer">
+            <button class="btn btn-secondary" t-on-click="() => state.zoom = !state.zoom"><t t-esc="state.zoom ? 'ملاءمة النافذة' : 'الحجم الأصلي'"/></button>
+            <a class="btn btn-secondary" t-att-href="'/web/content/' + props.file.id + '?download=true'">تنزيل الصورة</a>
+            <button class="btn btn-primary" t-on-click="props.close">إغلاق</button>
+        </t>
+    </Dialog>
+</t>
+</templates>

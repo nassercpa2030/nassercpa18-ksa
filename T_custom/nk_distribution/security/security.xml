@@ -1,0 +1,12 @@
+<odoo>
+    <record id="rule_center_company" model="ir.rule">
+        <field name="name">Profit center allowed companies</field>
+        <field name="model_id" ref="model_nk_distribution_center"/>
+        <field name="domain_force">[('company_id','in',company_ids)]</field>
+    </record>
+    <record id="rule_center_user" model="ir.rule">
+        <field name="name">Assigned centers only (system administrators exempt)</field>
+        <field name="model_id" ref="model_nk_distribution_center"/>
+        <field name="domain_force">[(1,'=',1)] if user.has_group('base.group_system') else [('user_ids','in',[user.id])]</field>
+    </record>
+</odoo>

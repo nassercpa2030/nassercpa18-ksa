@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_distribution_dashboard" model="ir.actions.client">
+        <field name="name">التوزيع والربحية</field>
+        <field name="tag">nk_distribution.dashboard</field>
+    </record>
+    <menuitem id="menu_distribution_root" name="التوزيع والربحية" action="action_distribution_dashboard" groups="base.group_user" sequence="15" web_icon="nk_distribution,static/description/icon.svg"/>
+    <menuitem id="menu_distribution_home" name="الرئيسية" parent="menu_distribution_root" action="action_distribution_dashboard" groups="base.group_user" sequence="1"/>
+</odoo>

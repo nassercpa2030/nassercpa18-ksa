@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nk_guide_task_user,nk.guide.task.user,model_nk_guide_task,base.group_user,1,0,0,0
+access_nk_guide_task_admin,nk.guide.task.admin,model_nk_guide_task,base.group_system,1,1,1,0
+access_nk_guide_category_user,nk.guide.category.user,model_nk_guide_category,base.group_user,1,0,0,0
+access_nk_guide_category_admin,nk.guide.category.admin,model_nk_guide_category,base.group_system,1,1,1,0
+access_nk_guide_step_user,nk.guide.step.user,model_nk_guide_step,base.group_user,1,0,0,0
+access_nk_guide_step_admin,nk.guide.step.admin,model_nk_guide_step,base.group_system,1,1,1,0

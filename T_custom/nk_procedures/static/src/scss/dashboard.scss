@@ -1,0 +1,104 @@
+.nk-guide-dashboard {
+    height: 100%;
+    overflow: auto;
+    padding: 28px;
+    text-align: start;
+    .nk-guide-hero {
+        background: #714b67;
+        color: white;
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 24px;
+        h1 { font-size: 1.8rem; color: white; }
+        p { margin-bottom: 0; }
+    }
+    .nk-guide-toolbar { display: flex; gap: 12px; margin-bottom: 24px; }
+    .nk-guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .nk-guide-card {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; min-height: 155px; padding: 20px; border: 1px solid #c8bfc6;
+        border-radius: 12px; background: transparent; color: inherit;
+        transition: box-shadow .15s, border-color .15s;
+        i { font-size: 32px; color: #875d7d; }
+        strong { font-size: 1.1rem; }
+        &:hover, &:focus-visible { border-color: #875d7d; box-shadow: 0 3px 12px rgba(113,75,103,.2); }
+    }
+    @media (max-width: 900px) {
+        padding: 20px;
+        .nk-guide-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+        padding: 12px;
+        .nk-guide-grid { grid-template-columns: 1fr; }
+        .nk-guide-toolbar { flex-direction: column; }
+    }
+}
+
+.nk-guide-dashboard {
+    .nk-guide-detail { max-width: 1100px; margin: 0 auto; }
+    .nk-guide-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .nk-guide-panel { border: 1px solid #c8bfc6; border-radius: 12px; padding: 22px; margin-bottom: 16px; overflow-wrap: anywhere; }
+    .nk-guide-panel h3 { font-size: 1.2rem; color: #875d7d; margin-bottom: 16px; }
+    .nk-guide-step { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #c8bfc6; }
+    .nk-guide-number { background: #714b67; color: white; border-radius: 50%; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+    .nk-guide-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .nk-guide-task-card { align-items: flex-start; text-align: start; }
+    .nk-guide-task-card span i { font-size: 1rem; }
+    @media (max-width: 700px) { .nk-guide-pair { grid-template-columns: 1fr; } }
+}
+
+.nk-guide-dashboard {
+    .nk-guide-hero, .nk-guide-detail, .nk-guide-panel, .nk-guide-detail-head,
+    .nk-guide-step, .nk-guide-task-card, .nk-guide-toolbar input {
+        text-align: start;
+    }
+    .nk-guide-richtext, .nk-guide-richtext p, .nk-guide-richtext div,
+    .nk-guide-richtext li, .nk-guide-richtext h1, .nk-guide-richtext h2,
+    .nk-guide-richtext h3, .nk-guide-richtext h4 {
+        direction: inherit;
+        text-align: start !important;
+    }
+    .nk-guide-richtext ul, .nk-guide-richtext ol {
+        padding-inline-start: 1.5em;
+        padding-inline-end: 0;
+    }
+    .nk-guide-step > div { flex: 1; min-width: 0; }
+    .nk-guide-number { flex-shrink: 0; }
+}
+
+.nk-guide-dashboard {
+    .nk-guide-detail { max-width: none; width: 100%; font-size: 16px; line-height: 1.8; }
+    .nk-guide-detail-head h2 { font-size: 26px; font-weight: 700; }
+    .nk-guide-detail-head small { font-size: 15px; }
+    .nk-guide-panel h3 { font-size: 20px; font-weight: 600; }
+    .nk-guide-detail-columns { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .nk-guide-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .nk-guide-pair .nk-guide-panel { margin-bottom: 0; padding: 16px; }
+    @media (min-width: 1101px) { .nk-guide-pair { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 150px); overflow: auto; } }
+    .nk-guide-image-button { background: transparent; cursor: zoom-in; }
+    .nk-guide-step { padding: 18px 0; }
+    .nk-guide-step:last-of-type { border-bottom: 0; }
+    .nk-guide-number { width: 36px; height: 36px; font-weight: 700; }
+    .nk-guide-execute { font-size: 17px; font-weight: 700; padding: 12px 24px; background-color: #198754; border-color: #198754; color: white; &:hover, &:focus { background-color: #157347; border-color: #146c43; color: white; } }
+    .nk-guide-step-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .nk-guide-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; border: 1px solid #c8bfc6; border-radius: 8px; padding: 10px; }
+    .nk-guide-file img { display: block; max-width: 100%; width: auto; height: auto; max-height: 420px; object-fit: contain; }
+    @media (max-width: 1100px) { .nk-guide-detail-columns { grid-template-columns: minmax(0, 1fr); } }
+}
+
+.nk-guide-paste-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; margin-bottom: 12px; border: 2px dashed #875d7d; border-radius: 10px; cursor: text; text-align: center; }
+.nk-guide-paste-zone:focus { outline: 2px solid #198754; outline-offset: 2px; }
+
+.nk-guide-image-viewer { display: flex; justify-content: center; align-items: center; min-height: 35vh; max-height: 70vh; overflow: auto; background: #f3f3f3; padding: 16px; }
+.nk-guide-image-viewer img { display: block; max-width: 100%; max-height: 65vh; width: auto; height: auto; object-fit: contain; }
+.nk-guide-image-viewer.nk-guide-image-zoomed { display: block; }
+.nk-guide-image-viewer.nk-guide-image-zoomed img { max-width: none; max-height: none; margin: auto; }
+
+.nk-guide-dashboard {
+    .nk-guide-step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 20px; align-items: center; }
+    .nk-guide-step-text { display: flex; align-items: center; gap: 14px; }
+    .nk-guide-step-copy { flex: 1; min-width: 0; }
+    .nk-guide-step-files { margin-top: 0; align-items: center; justify-content: center; min-width: 0; }
+    .nk-guide-file { min-width: 0; }
+    @media (max-width: 700px) { .nk-guide-step { grid-template-columns: minmax(0, 1fr); } }
+}

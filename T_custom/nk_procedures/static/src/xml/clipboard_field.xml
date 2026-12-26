@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nk_procedures.ClipboardField">
+        <div class="nk-guide-clipboard" t-on-paste="guidePaste" t-on-dragover="guideDrag" t-on-drop="guideDrop">
+            <div t-if="!props.readonly" class="nk-guide-paste-zone" tabindex="0" role="group" aria-label="لصق الصور والملفات">
+                <i class="fa fa-clipboard" aria-hidden="true"/>
+                <strong>اضغط هنا ثم Ctrl + V للصق لقطة الشاشة</strong>
+                <small>أو اسحب الملفات وأفلتها هنا</small>
+            </div>
+            <t t-call="web.Many2ManyBinaryField"/>
+        </div>
+    </t>
+</templates>

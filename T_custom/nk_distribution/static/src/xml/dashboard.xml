@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="nk_distribution.Dashboard">
+        <div t-ref="dashboardRoot" t-att-class="'nk_dist_home '+(state.page === 'profit' ? 'nk_profit_screen' : '')" dir="rtl" style="direction:rtl !important;">
+            <t t-if="state.page === 'home'"><div class="nk_dist_header">
+                <i class="fa fa-pie-chart" aria-hidden="true"/>
+                <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
+            </div>
+            <div class="nk_dist_grid">
+                <t t-foreach="tiles" t-as="tile" t-key="tile.id">
+                    <button t-if="tile.id === 'profit'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openProfit"><i class="fa fa-pie-chart"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <button t-elif="tile.id === 'cost'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openCost"><i class="fa fa-sitemap"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <button t-elif="tile.id === 'settings'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openSettings"><i class="fa fa-cog"/><h2>الإعدادات</h2><p>إدارة مراكز الربحية والتكلفة</p></button><div t-else="" class="nk_dist_tile" aria-disabled="true">
+                        <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
+                        <h2 t-esc="tile.title"/>
+                        <p t-esc="tile.description"/>
+                        <span class="nk_dist_pending">قيد التطوير</span>
+                    </div>
+                </t>
+            </div>
+            <p class="nk_dist_note">المرحلة الثانية: اختيار مركز الربحية. لا توجد عمليات مالية مفعلة.</p></t>
+            <t t-elif="state.page === 'settingsMenu'">
+                <div class="nk_dist_header"><h1>الإعدادات</h1></div>
+                <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
+                <div class="nk_dist_grid">
+                    <button class="nk_dist_tile nk_dist_click" t-on-click="() => this.openCenterSettings('profit')"><i class="fa fa-pie-chart"/><h2>مراكز الربحية</h2><p>إدارة مجموعات الربحية</p></button>
+                    <button class="nk_dist_tile nk_dist_click" t-on-click="() => this.openCenterSettings('cost')"><i class="fa fa-sitemap"/><h2>مراكز التكلفة</h2><p>إدارة مجموعات التكلفة</p></button>
+                </div>
+            </t>
+            <t t-elif="state.page === 'settings'">
+                <div class="nk_dist_header"><h1 t-esc="state.configKind === 'cost' ? 'إدارة مراكز التكلفة' : 'إدارة مراكز الربحية'"/></div>
+                <button class="btn btn-secondary mb-3" t-on-click="openSettings">الإعدادات</button>
+                <p t-if="state.saved" class="text-success">تم الحفظ.</p>
+                <p t-if="state.error" class="text-danger" t-esc="state.configError || 'تعذر القراءة أو الحفظ.'"/>
+                <t t-if="!state.loading">
+                    <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th><th>إزالة</th></tr></thead><tbody>
+                    <tr t-foreach="state.config" t-as="c" t-key="c_index"><td><select class="form-select" t-model="c.id"><option value="0">اختر الخطة</option><option t-foreach="state.plans" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></td><td><input class="form-control" t-model="c.code"/></td><td><input class="form-control" t-model="c.manager_name"/></td><td><input type="checkbox" t-model="c.active"/></td><td><button type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.removeCenter(c_index)" title="إزالة من إعدادات التقرير فقط"><i class="fa fa-trash"/></button></td></tr>
+                    </tbody></table>
+                    <small class="d-block mb-2">الرمز إلزامي وفريد. إزالة الصف لا تحذف الخطة التحليلية من أودو، وتطبق عند الحفظ.</small><button class="btn btn-secondary me-2" t-on-click="addCenter">إضافة مجموعة</button><button class="btn btn-primary" t-on-click="saveConfig">حفظ</button>
+                </t>
+            </t>
+            <t t-else="">
+                <div class="nk_dist_header nk_profit_header"><h1 t-esc="isCost ? 'مراكز التكلفة قبل التوزيع' : 'الربحية المباشرة'"/></div>
+                <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
+                <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error" class="text-danger">تعذر تحميل المراكز.</p>
+                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" dir="rtl" style="direction:rtl !important;">
+                    <aside class="nk_profit_centers">
+                        <button type="button" t-att-class="'nk_center_button '+(state.selected===0?'nk_selected':'')" t-on-click="() => this.selectCenter(0)">الكل</button>
+                        <button t-foreach="state.centers" t-as="c" t-key="c.id" type="button" t-att-class="'nk_center_button '+(state.selected===c.id?'nk_selected':'')" t-on-click="() => this.selectCenter(c.id)"><strong t-esc="c.code"/><small t-esc="isCost ? c.name : c.manager_name"/></button>
+                        <button t-if="!isCost" type="button" t-att-class="'nk_center_button '+(state.selected==='general'?'nk_selected':'')" t-on-click="() => this.selectCenter('general')">عام<small>بلا توزيع تحليلي</small></button>
+                    </aside>
+                    <section class="nk_profit_results">
+                        <div class="nk_results_sticky"><h4 t-esc="centerTitle"/>
+                        <div class="d-flex gap-2 flex-wrap mb-3"><label>من <input type="date" class="form-control" t-model="state.from"/></label><label>إلى <input type="date" class="form-control" t-model="state.to"/></label><button class="btn btn-primary align-self-end" t-on-click="loadResults">عرض النتائج</button></div><small t-if="state.resultReady" class="nk_loaded_period" dir="ltr" t-esc="loadedFrom + ' — ' + loadedTo"/></div>
+                        <p t-if="!state.centers.length and state.selected !== 'general'">لا توجد مجموعات نشطة.</p>
+                        <p t-if="state.resultError" class="text-danger">تعذر احتساب النتائج ضمن صلاحيات المستخدم أو الفترة المحددة.</p>
+                        <t t-if="state.resultReady">
+                            <table t-if="isCost" class="table"><tbody><tr class="table-light"><th>إجمالي تكلفة المركز قبل التوزيع</th><td dir="ltr" t-esc="fmt(totalCost)"/></tr></tbody></table>
+                            <table t-else="" dir="rtl" style="direction:rtl !important;" class="table"><tbody>
+                                <tr><th>الإيرادات</th><td dir="ltr" t-esc="fmt(revenue)"/></tr>
+                                <tr><th>تكلفة مباشرة</th><td dir="ltr" t-esc="fmt(-direct)"/></tr>
+                                <tr class="table-light"><th>صافي الإيراد</th><td dir="ltr" t-esc="fmt(revenue-direct)"/></tr>
+                                <tr><th>مصاريف مباشرة</th><td dir="ltr" t-esc="fmt(-expenses)"/></tr>
+                                <tr class="table-light"><th>صافي الربحية المباشرة قبل التوزيع</th><td dir="ltr" t-esc="fmt(revenue-direct-expenses)"/></tr>
+                            </tbody></table>
+                            <h5>الحسابات المالية</h5><p class="nk_insight_caption">اختر حسابًا لعرض تفاصيله في البطاقات.</p>
+                            <table dir="rtl" style="direction:rtl !important;" class="table"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
+                                <tbody><t t-foreach="state.rows" t-as="r" t-key="r.id"><tr t-att-class="'nk_account_row '+(state.account?.id===r.id?'nk_account_active':'')" t-on-click="() => this.selectAccount(r)">
+                                    <td><button type="button" class="btn btn-sm btn-outline-secondary nk_expand" t-att-aria-expanded="!!state.expanded[r.id]" t-on-click.stop="() => this.toggleDetails(r)" t-esc="state.expanded[r.id] ? '−' : '+'"/><span dir="ltr" t-esc="r.code"/></td><td t-esc="r.name"/><td dir="ltr" t-esc="fmt(r.amount)"/>
+                                </tr>
+                                <tr t-if="state.expanded[r.id]"><td colspan="3" class="nk_detail_cell">
+                                    <div t-if="state.expanded[r.id].loading">جار تحميل الحركات...</div>
+                                    <div t-elif="state.expanded[r.id].error" class="text-danger">تعذر تحميل الحركات. أغلق القائمة وأعد فتحها.</div>
+                                    <div t-else="" class="nk_detail_scroll">
+                                        <table dir="rtl" style="direction:rtl !important;" class="table table-sm nk_detail_table"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th t-if="!hidePartner(r)">جهة الاتصال</th><th t-if="hasSaleOrder(r)">أمر البيع</th><th>مدين</th><th>دائن</th><th>الإجمالي (مدين − دائن)</th><th>النسبة التحليلية</th><th>المحمل</th></tr></thead><tbody>
+                                        <tr t-foreach="state.expanded[r.id].rows" t-as="l" t-key="l.id"><td><button dir="ltr" class="btn btn-link btn-sm p-0" t-on-click="() => this.openMove(l)" t-esc="l.move_name"/></td><td dir="ltr" t-esc="l.date"/><td t-if="!hidePartner(r)" t-esc="l.partner"/><td t-if="hasSaleOrder(r)"><button dir="ltr" t-if="l.sale_order_id" type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.openSaleOrder(l)" t-esc="l.sale_order"/><span t-else="" t-esc="l.sale_order"/></td><td dir="ltr" t-esc="fmt(l.debit)"/><td dir="ltr" t-esc="fmt(l.credit)"/><td dir="ltr" t-esc="fmt(l.total)"/><td dir="ltr" t-esc="state.selected === 'general' ? '—' : fmt(l.ratio)+'%'"/><td dir="ltr" t-esc="fmt(l.loaded)"/></tr>
+                                        </tbody></table><small>إجمالي المحمل: <strong t-esc="fmt(state.expanded[r.id].rows.reduce((sum,l) => sum+l.loaded,0))"/></small>
+                                    </div>
+                                </td></tr></t></tbody>
+                            </table>
+                        </t>
+                    </section>
+                    <aside class="nk_insight_panel">
+                        <div class="nk_insight_head"><button class="btn btn-outline-secondary btn-sm" t-on-click="() => this.state.showInsights = !this.state.showInsights" t-esc="state.showInsights ? 'إخفاء' : 'إظهار'"/><strong>بطاقات التحليل</strong></div>
+                        <t t-if="state.showInsights">
+                            <div class="nk_insight_card"><div class="nk_insight_head"><button t-if="state.account" class="btn btn-outline-secondary btn-sm" t-on-click="clearAccount">العودة للمركز</button><h5 t-esc="contextTitle"/></div><small t-esc="state.account ? 'تحليل الحساب المختار في الفترة والمركز' : 'تحليل سياقي للمركز والفترة'"/></div>
+                            <div t-if="!state.resultReady" class="nk_insight_card"><small>حدد الفترة واضغط «عرض النتائج».</small></div>
+                            <div t-elif="state.insightLoading" class="nk_insight_card"><small>جار تحليل الحركات...</small></div>
+                            <div t-elif="state.insightError" class="nk_insight_card text-danger"><small>تعذر تحميل البطاقات التحليلية.</small></div>
+                            <t t-elif="state.insights">
+                                <div class="nk_insight_card">
+                                    <h5 t-esc="state.account ? 'الحركة الشهرية للحساب' : (isCost ? 'التكلفة الشهرية' : 'الأداء الشهري')"/>
+<div t-if="!state.account and !isCost" class="nk_metric_tabs">
+<button t-foreach="[['profit','الربحية'],['revenue','الإيرادات'],['cost','التكاليف'],['expenses','المصاريف']]" t-as="metric" t-key="metric[0]" t-att-class="'btn btn-sm '+(state.metric===metric[0]?'btn-primary':'btn-outline-secondary')" t-on-click="() => this.setMetric(metric[0])" t-esc="metric[1]"/>
+</div>
+<t t-if="monthBars.length">
+<div class="nk_month_scroll"><div class="nk_month_plot">
+<button t-foreach="monthBars" t-as="m" t-key="m.period" class="nk_month_item" t-att-title="m.period+' · '+fmt(m.amount)" t-on-click="() => this.state.month=m.period">
+<div class="nk_month_axis"><span t-att-class="'nk_plot_bar '+(m.amount&lt;0?'nk_negative':'')" t-att-style="'height:'+m.height+'%;'+(m.amount&lt;0?'top:50%':'bottom:50%')"/><span class="nk_plot_value" t-att-style="m.amount&lt;0?'top:'+(50+m.height)+'%':'bottom:'+(50+m.height)+'%'" t-esc="compact(m.amount)"/></div>
+<small t-esc="m.period"/>
+</button></div></div>
+<div t-if="selectedMonth" class="nk_month_detail"><strong t-esc="selectedMonth.period"/>
+<t t-if="state.account or isCost"><div t-esc="fmt(selectedMonth.amount)"/></t>
+<t t-else=""><div>الإيرادات: <span t-esc="fmt(selectedMonth.revenue)"/></div><div>التكاليف: <span t-esc="fmt(selectedMonth.cost)"/></div><div>المصاريف: <span t-esc="fmt(selectedMonth.expenses)"/></div><div>صافي الربحية: <strong t-esc="fmt(selectedMonth.profit)"/></div></t></div>
+</t><small t-else="">لا توجد بيانات للفترة.</small>
+                                </div>
+                                <div t-if="!state.account or !hidePartner(state.account)" class="nk_insight_card">
+                                    <h5 t-esc="state.account ? 'أهم الجهات المرتبطة بالحساب' : 'الحسابات الأعلى تأثيرًا'"/>
+                                    <t t-if="state.account">
+                                        <div t-foreach="partnerBars" t-as="p" t-key="p.name" class="nk_bar_row">
+                                            <div class="nk_bar_header"><span t-esc="fmt(p.amount)"/><span t-esc="p.name"/></div>
+                                            <div class="nk_bar_track"><div t-att-class="'nk_bar_fill '+(p.amount&lt;0?'nk_negative':'')" t-att-style="'width:'+p.width+'%'"/></div>
+                                        </div>
+                                        <small t-if="!partnerBars.length">لا توجد جهات مرتبطة.</small>
+                                    </t>
+                                    <t t-else="">
+                                        <div t-foreach="accountBars" t-as="a" t-key="a.id" class="nk_bar_row">
+                                            <div class="nk_bar_header"><span t-esc="fmt(a.amount)"/><span t-esc="a.name"/></div>
+                                            <div class="nk_bar_track"><div class="nk_bar_fill" t-att-style="'width:'+a.width+'%'"/></div>
+                                        </div>
+                                        <small t-if="!accountBars.length">لا توجد حسابات للمقارنة.</small>
+                                    </t>
+                                </div>
+                                <div class="nk_insight_card"><h5>دفاتر اليومية المرتبطة</h5>
+                                    <div t-foreach="state.insights.journals" t-as="j" t-key="j.name" class="d-flex justify-content-between gap-2 mb-2"><span t-esc="fmt(j.amount)"/><small class="text-end" t-esc="j.name"/></div>
+                                    <small t-if="!state.insights.journals.length">لا توجد دفاتر.</small>
+                                </div>
+                                <div class="nk_insight_card"><h5>مؤشرات رقابية</h5>
+                                    <div class="d-flex justify-content-between mb-2"><button class="btn btn-link btn-sm p-0" t-on-click="openEntries" t-esc="state.insights.entries"/><small>عدد القيود المميزة</small></div>
+                                    <div class="d-flex justify-content-between mb-2"><strong t-esc="state.insights.negative"/><small>حركات بأثر سالب</small></div>
+                                    <div t-if="state.account and state.selected !== 'general' and distributionParts.length">
+<h5>طبيعة التوزيع التحليلي</h5>
+<div class="nk_distribution_visual"><div class="nk_distribution_ring" t-att-style="'background:'+distributionGradient"><span>التوزيع</span></div>
+<div class="nk_distribution_breakdown"><div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div></div></div>
+<small>النسب على مجموع القيم المطلقة للحركات.</small></div>
+                                    <p t-if="!isCost" class="nk_insight_caption mb-0">«عام» للحركات بدون أي توزيع تحليلي فقط، ولا يشمل مراكز التوزيع غير المباشر.</p>
+                                </div>
+                            </t>
+                        </t>
+                    </aside>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

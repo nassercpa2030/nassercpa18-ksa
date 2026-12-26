@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_guide_task_list" model="ir.ui.view">
+        <field name="name">nk.guide.task.list</field>
+        <field name="model">nk.guide.task</field>
+        <field name="arch" type="xml">
+            <list string="المهام"><field name="sequence" widget="handle"/><field name="name"/><field name="category_id"/><field name="responsible"/></list>
+        </field>
+    </record>
+    <record id="view_guide_task_form" model="ir.ui.view">
+        <field name="name">nk.guide.task.form</field>
+        <field name="model">nk.guide.task</field>
+        <field name="arch" type="xml">
+            <form string="المهمة"><header><button name="action_execute" type="object" string="تنفيذ الإجراء" class="oe_highlight" invisible="not has_action or not active"/></header><sheet><field name="has_action" invisible="1"/><group><field name="name"/><field name="category_id" required="1"/><field name="responsible"/><field name="sequence"/><field name="active"/><field name="action_id" groups="base.group_system" options="{'no_create': True, 'no_open': True}"/><field name="open_new" groups="base.group_system"/></group><notebook><page string="وصف الإجراء"><field name="description"/></page><page string="خطوات التنفيذ"><field name="step_ids"><list delete="0"><field name="sequence" widget="handle"/><field name="name"/></list><form><group><field name="name"/><field name="sequence"/></group><field name="description"/><group><field name="attachment_ids" widget="nk_guide_clipboard"/></group></form></field></page><page string="المستندات"><field name="requirements"/></page><page string="الضوابط"><field name="controls"/></page></notebook></sheet></form>
+        </field>
+    </record>
+    <record id="action_guide_tasks" model="ir.actions.act_window">
+        <field name="name">المهام</field>
+        <field name="res_model">nk.guide.task</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_guide_dashboard" model="ir.actions.client">
+        <field name="name">دليل المهام والإجراءات</field>
+        <field name="tag">nk_procedures.dashboard</field>
+    </record>
+    <menuitem id="menu_guide_root" name="دليل المهام والإجراءات - الجديد" sequence="10" web_icon="nk_procedures,static/description/icon.svg" groups="base.group_user" action="action_guide_dashboard"/>
+    <menuitem id="menu_guide_dashboard" name="الرئيسية" parent="menu_guide_root" action="action_guide_dashboard" sequence="1"/>
+    <menuitem id="menu_guide_tasks" name="المهام" parent="menu_guide_root" action="action_guide_tasks" sequence="10"/>
+<record id="view_guide_category_list" model="ir.ui.view"><field name="name">nk.guide.category.list</field><field name="model">nk.guide.category</field><field name="arch" type="xml"><list><field name="sequence" widget="handle"/><field name="name"/><field name="icon"/><field name="active"/></list></field></record>
+<record id="view_guide_category_form" model="ir.ui.view"><field name="name">nk.guide.category.form</field><field name="model">nk.guide.category</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="icon"/><field name="sequence"/><field name="active"/></group></sheet></form></field></record>
+<record id="action_guide_categories" model="ir.actions.act_window"><field name="name">الأقسام</field><field name="res_model">nk.guide.category</field><field name="view_mode">list,form</field></record>
+<menuitem id="menu_guide_settings" name="الإعدادات" parent="menu_guide_root" groups="base.group_system" sequence="90"/>
+<menuitem id="menu_guide_categories" name="إدارة الأقسام" parent="menu_guide_settings" action="action_guide_categories"/>
+<menuitem id="menu_guide_manage_tasks" name="إدارة المهام" parent="menu_guide_settings" action="action_guide_tasks"/>
+</odoo>
