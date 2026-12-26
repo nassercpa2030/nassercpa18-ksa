@@ -99,11 +99,26 @@ class DistributionDashboard extends Component {
     get contextTitle(){return this.state.account?this.state.account.code+" · "+this.state.account.name:this.centerTitle;}
     get monthBars(){
         const key=this.state.account?"amount":this.state.metric;
-        const xs=(this.state.insights?.months||[]).map(x=>({...x,amount:x[key]||0})).filter(x=>Math.abs(x.amount)>=0.005);
+        const xs=this.monthSeries.map(x=>({...x,amount:x[key]||0}));
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
         return xs.map(x=>({...x,height:Math.abs(x.amount)/max*38}));
     }
-    get selectedMonth(){return (this.state.insights?.months||[]).find(x=>x.period===this.state.month);}
+    get monthSeries(){
+        const rows=this.state.insights?.months||[];
+        if(!this.loadedFrom || !this.loadedTo) return rows;
+        const start=this.loadedFrom.slice(0,7), end=this.loadedTo.slice(0,7);
+        const map=new Map(rows.map(x=>[x.period,x]));
+        const result=[];
+        let [y,m]=start.split("-").map(Number);
+        while(result.length<1200){
+            const period=String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0");
+            if(period>end) break;
+            result.push(map.get(period)||{period,amount:0,revenue:0,cost:0,expenses:0,profit:0});
+            if(++m===13){m=1;y++;}
+        }
+        return result;
+    }
+    get selectedMonth(){return this.monthSeries.find(x=>x.period===this.state.month);}
     setMetric(v){this.state.metric=v;this.state.month=null;}
     compact(v){return Math.abs(v)>=1000?(v/1000).toLocaleString("en-US",{maximumFractionDigits:1})+"k":this.fmt(v);}
     get distributionParts(){

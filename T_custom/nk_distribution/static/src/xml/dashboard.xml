@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="nk_distribution.Dashboard">
-        <div class="nk_dist_home" dir="rtl" style="direction:rtl !important;">
+        <div t-att-class="'nk_dist_home '+(state.page === 'profit' ? 'nk_profit_screen' : '')" dir="rtl" style="direction:rtl !important;">
             <t t-if="state.page === 'home'"><div class="nk_dist_header">
                 <i class="fa fa-pie-chart" aria-hidden="true"/>
                 <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
@@ -91,9 +91,9 @@
 <div t-if="selectedMonth" class="nk_month_detail"><strong t-esc="selectedMonth.period"/>
 <t t-if="state.account"><div t-esc="fmt(selectedMonth.amount)"/></t>
 <t t-else=""><div>الإيرادات: <span t-esc="fmt(selectedMonth.revenue)"/></div><div>التكاليف: <span t-esc="fmt(selectedMonth.cost)"/></div><div>المصاريف: <span t-esc="fmt(selectedMonth.expenses)"/></div><div>صافي الربحية: <strong t-esc="fmt(selectedMonth.profit)"/></div></t></div>
-</t><small t-else="">لا توجد قيم غير صفرية لهذا المؤشر.</small>
+</t><small t-else="">لا توجد بيانات للفترة.</small>
                                 </div>
-                                <div class="nk_insight_card">
+                                <div t-if="!state.account or !hidePartner(state.account)" class="nk_insight_card">
                                     <h5 t-esc="state.account ? 'أهم الجهات المرتبطة بالحساب' : 'الحسابات الأعلى تأثيرًا'"/>
                                     <t t-if="state.account">
                                         <div t-foreach="partnerBars" t-as="p" t-key="p.name" class="nk_bar_row">
@@ -120,7 +120,7 @@
                                     <div t-if="state.account and state.selected !== 'general' and distributionParts.length">
 <h5>طبيعة التوزيع التحليلي</h5>
 <div class="nk_distribution_ring" t-att-style="'background:'+distributionGradient"><span>التوزيع</span></div>
-<div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div>
+<div class="nk_distribution_breakdown"><div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div></div>
 <small>النسب على مجموع القيم المطلقة للحركات.</small></div>
                                     <p class="nk_insight_caption mb-0">«عام» للحركات بدون أي توزيع تحليلي فقط، ولا يشمل مراكز التوزيع غير المباشر.</p>
                                 </div>

@@ -210,3 +210,35 @@
 .nk_dist_home .nk_profit_layout[dir="rtl"] > * { direction: inherit; text-align: start; }
 .nk_dist_home .nk_profit_results table[dir="rtl"] { direction: inherit; }
 .nk_dist_home .nk_profit_results [dir="ltr"] { unicode-bidi: isolate; }
+
+/* Compact viewport dashboard: preserve logical RTL grid, scroll results only on desktop. */
+.nk_dist_home.nk_profit_screen {display:flex;flex-direction:column;min-height:0;padding:16px 24px;overflow:hidden;}
+.nk_profit_screen > .nk_profit_header {flex:none;margin-bottom:8px;}
+.nk_profit_screen > button {align-self:flex-start;flex:none;margin-bottom:8px!important;}
+.nk_dist_home.nk_profit_screen .nk_profit_layout[dir] {flex:1;min-height:0;align-items:stretch;overflow:hidden;}
+.nk_dist_home.nk_profit_screen .nk_profit_layout[dir] > .nk_profit_results {min-height:0;overflow:auto;}
+.nk_dist_home.nk_profit_screen .nk_profit_layout[dir] > .nk_profit_centers,
+.nk_dist_home.nk_profit_screen .nk_profit_layout[dir] > .nk_insight_panel {position:static;max-height:none;min-height:0;align-self:start;max-block-size:100%;overflow:auto;}
+.nk_dist_home.nk_profit_screen .nk_insight_head {margin-bottom:4px;gap:4px;}
+.nk_dist_home.nk_profit_screen .nk_insight_card {padding:6px 8px;margin-bottom:4px;border-radius:8px;}
+.nk_dist_home.nk_profit_screen .nk_insight_card h5 {margin-bottom:3px;font-size:12px;}
+.nk_dist_home.nk_profit_screen .nk_insight_card .mb-2 {margin-bottom:2px!important;}
+.nk_dist_home.nk_profit_screen .nk_metric_tabs {margin-bottom:2px;}
+.nk_dist_home.nk_profit_screen .nk_month_scroll {padding:2px 0;}
+.nk_dist_home.nk_profit_screen .nk_month_axis {height:64px;}
+.nk_dist_home.nk_profit_screen .nk_bar_row {margin-bottom:3px;}
+.nk_dist_home.nk_profit_screen .nk_bar_header {margin-bottom:1px;}
+.nk_dist_home.nk_profit_screen .nk_bar_track {height:5px;}
+.nk_dist_home.nk_profit_screen .nk_distribution_ring {width:48px;height:48px;margin:2px auto;}
+.nk_dist_home.nk_profit_screen .nk_distribution_ring span {width:34px;height:34px;font-size:9px;}
+.nk_dist_home.nk_profit_screen .nk_distribution_item {gap:1px;margin:3px 0;}
+.nk_dist_home.nk_profit_screen .nk_distribution_breakdown {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;}
+.nk_dist_home.nk_profit_screen .nk_insight_caption {line-height:1.25;}
+.nk_dist_home.nk_profit_screen [dir="ltr"] {unicode-bidi:isolate;direction:ltr;}
+.nk_dist_home.nk_profit_screen .nk_profit_layout[dir].nk_insights_closed > .nk_insight_panel {z-index:2;align-self:start;justify-self:end;}
+@media(max-width:850px){
+ .nk_dist_home.nk_profit_screen {display:block;overflow:auto;padding:12px;}
+ .nk_dist_home.nk_profit_screen .nk_profit_layout[dir] {overflow:visible;}
+ .nk_dist_home.nk_profit_screen .nk_profit_layout[dir] > .nk_profit_results,
+ .nk_dist_home.nk_profit_screen .nk_profit_layout[dir] > .nk_insight_panel {overflow:visible;max-block-size:none;}
+}
