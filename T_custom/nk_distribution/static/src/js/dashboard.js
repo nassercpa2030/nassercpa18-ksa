@@ -17,7 +17,15 @@ class DistributionDashboard extends Component {
         this.state.error = false;
         this.state.centers = [];
         try {
-            this.state.centers = await this.orm.searchRead("nk.distribution.center", [], ["code", "manager_name"], {order: "code, id"});
+            const managers = {"101":"محمد عطية","103":"عمرو عبد المجيد","104":"محمد شاكر","110":"محمد عثمان","111":"محمد خليفة","200":"عبد الله جمال"};
+            const groups = await this.orm.readGroup("account.analytic.account", [], ["plan_id"], ["plan_id"], {lazy: false});
+            this.state.centers = groups.flatMap(group => {
+                const plan = group.plan_id;
+                if (!plan) return [];
+                const match = String(plan[1]).match(/(?:^|\s)(\d{3})\s*$/);
+                if (!match || !Object.hasOwn(managers, match[1])) return [];
+                return [{id: plan[0], code: match[1], manager_name: managers[match[1]]}];
+            }).sort((a,b) => a.code.localeCompare(b.code));
         } catch { this.state.error = true; }
         finally { this.state.loading = false; }
     }
@@ -30,7 +38,7 @@ class DistributionDashboard extends Component {
             {id: "reports", title: "التقارير", description: "التقارير والمقارنات", icon: "fa-bar-chart"},
             {id: "bases", title: "أسس التوزيع", description: "إدارة أسس التحميل", icon: "fa-percent"},
             {id: "rules", title: "قواعد التوزيع", description: "إدارة قواعد التوزيع", icon: "fa-sliders"},
-            {id: "settings", title: "الإعدادات", description: "المراكز وصلاحيات المستخدمين", icon: "fa-cog"},
+            {id: "settings", title: "الإعدادات", description: "إعدادات التقارير", icon: "fa-cog"},
         ];
     }
 }

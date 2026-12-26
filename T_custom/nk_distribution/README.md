@@ -1,3 +1,3 @@
 # NK Cost Distribution
 
-Phase 2: center selection only. Center records link to analytic plans; six initial codes are seeded when unique matching plans exist. Admin assigns users and explicit Profitability groups; no automatic user grants. Temporary admin center menu. No financial reports or accounting writes. Company and center record rules restrict reads. Test upgrade and permissions in staging before production.
+Phase 2: center cards derived from existing analytic account access using the current user's ORM context. No new security groups, ACLs, record rules or custom models loaded. No financial report or accounting writes. Six approved center codes; manager labels are display metadata only.
