@@ -80,6 +80,9 @@
     .nk-guide-execute { font-size: 17px; font-weight: 700; padding: 12px 24px; background-color: #198754; border-color: #198754; color: white; &:hover, &:focus { background-color: #157347; border-color: #146c43; color: white; } }
     .nk-guide-step-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
     .nk-guide-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; border: 1px solid #c8bfc6; border-radius: 8px; padding: 10px; }
-    .nk-guide-file img { display: block; max-width: 100%; width: 240px; max-height: 180px; object-fit: contain; }
+    .nk-guide-file img { display: block; max-width: 100%; width: 480px; max-height: 320px; object-fit: contain; }
     @media (max-width: 900px) { .nk-guide-detail-columns { grid-template-columns: minmax(0, 1fr); } }
 }
+
+.nk-guide-paste-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; margin-bottom: 12px; border: 2px dashed #875d7d; border-radius: 10px; cursor: text; text-align: center; }
+.nk-guide-paste-zone:focus { outline: 2px solid #198754; outline-offset: 2px; }
