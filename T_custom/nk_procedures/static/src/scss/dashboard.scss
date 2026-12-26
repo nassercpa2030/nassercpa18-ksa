@@ -71,18 +71,25 @@
     .nk-guide-detail-head h2 { font-size: 26px; font-weight: 700; }
     .nk-guide-detail-head small { font-size: 15px; }
     .nk-guide-panel h3 { font-size: 20px; font-weight: 600; }
-    .nk-guide-detail-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+    .nk-guide-detail-columns { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
     .nk-guide-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .nk-guide-pair .nk-guide-panel { margin-bottom: 0; }
+    .nk-guide-pair .nk-guide-panel { margin-bottom: 0; padding: 16px; }
+    @media (min-width: 1101px) { .nk-guide-pair { position: sticky; top: 12px; max-height: calc(100vh - 150px); overflow: auto; } }
+    .nk-guide-image-button { background: transparent; cursor: zoom-in; }
     .nk-guide-step { padding: 18px 0; }
     .nk-guide-step:last-of-type { border-bottom: 0; }
     .nk-guide-number { width: 36px; height: 36px; font-weight: 700; }
     .nk-guide-execute { font-size: 17px; font-weight: 700; padding: 12px 24px; background-color: #198754; border-color: #198754; color: white; &:hover, &:focus { background-color: #157347; border-color: #146c43; color: white; } }
     .nk-guide-step-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
     .nk-guide-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; border: 1px solid #c8bfc6; border-radius: 8px; padding: 10px; }
-    .nk-guide-file img { display: block; max-width: 100%; width: 480px; max-height: 320px; object-fit: contain; }
-    @media (max-width: 900px) { .nk-guide-detail-columns { grid-template-columns: minmax(0, 1fr); } }
+    .nk-guide-file img { display: block; max-width: 100%; width: auto; height: auto; max-height: 420px; object-fit: contain; }
+    @media (max-width: 1100px) { .nk-guide-detail-columns { grid-template-columns: minmax(0, 1fr); } }
 }
 
 .nk-guide-paste-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; margin-bottom: 12px; border: 2px dashed #875d7d; border-radius: 10px; cursor: text; text-align: center; }
 .nk-guide-paste-zone:focus { outline: 2px solid #198754; outline-offset: 2px; }
+
+.nk-guide-image-viewer { display: flex; justify-content: center; align-items: center; min-height: 35vh; max-height: 70vh; overflow: auto; background: #f3f3f3; padding: 16px; }
+.nk-guide-image-viewer img { display: block; max-width: 100%; max-height: 65vh; width: auto; height: auto; object-fit: contain; }
+.nk-guide-image-viewer.nk-guide-image-zoomed { display: block; }
+.nk-guide-image-viewer.nk-guide-image-zoomed img { max-width: none; max-height: none; margin: auto; }

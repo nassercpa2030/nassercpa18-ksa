@@ -1,13 +1,21 @@
 /** @odoo-module **/
 import { Component, useState, onWillStart, markup } from "@odoo/owl";
+import { Dialog } from "@web/core/dialog/dialog";
 import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
+class GuideImageDialog extends Component {
+    static template = "nk_procedures.ImageDialog";
+    static components = { Dialog };
+    static props = { file: Object, close: Function };
+    setup() { this.state = useState({ zoom: false }); }
+}
 class GuideDashboard extends Component {
     static template = "nk_procedures.Dashboard";
     setup() {
         this.action = useService("action");
+        this.dialog = useService("dialog");
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.state = useState({ query: "", tasks: [], categories: [], error: false, category: null, all: false, detail: null, steps: [], busy: false });
@@ -53,6 +61,7 @@ class GuideDashboard extends Component {
         } catch { this.notification.add("تعذر فتح المهمة", {type:"danger"}); }
         finally { this.state.busy = false; }
     }
+    showImage(file) { this.dialog.add(GuideImageDialog, { file }); }
     async execute() {
         if (this.state.busy || !this.state.detail) return;
         this.state.busy = true;
