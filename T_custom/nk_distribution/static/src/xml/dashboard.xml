@@ -9,7 +9,7 @@
             <div class="nk_dist_grid">
                 <t t-foreach="tiles" t-as="tile" t-key="tile.id">
                     <button t-if="tile.id === 'profit'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openProfit"><i class="fa fa-pie-chart"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
-                    <div t-else="" class="nk_dist_tile" aria-disabled="true">
+                    <button t-elif="tile.id === 'settings'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openSettings"><i class="fa fa-cog"/><h2>الإعدادات</h2><p>إدارة مجموعات الربحية</p></button><div t-else="" class="nk_dist_tile" aria-disabled="true">
                         <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
                         <h2 t-esc="tile.title"/>
                         <p t-esc="tile.description"/>
@@ -18,11 +18,32 @@
                 </t>
             </div>
             <p class="nk_dist_note">المرحلة الثانية: اختيار مركز الربحية. لا توجد عمليات مالية مفعلة.</p></t>
+            <t t-elif="state.page === 'settings'">
+                <div class="nk_dist_header"><h1>إدارة مجموعات الربحية</h1></div>
+                <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
+                <p t-if="state.error" class="text-danger">تعذر القراءة أو الحفظ. إدارة المجموعات لمسؤول النظام فقط.</p>
+                <t t-if="!state.loading">
+                    <table class="table"><thead><tr><th>الخطة التحليلية</th><th>رمز المركز</th><th>المدير</th><th>نشط</th></tr></thead><tbody>
+                    <tr t-foreach="state.config" t-as="c" t-key="c_index"><td><select class="form-select" t-model="c.id"><option value="0">اختر الخطة</option><option t-foreach="state.plans" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select></td><td><input class="form-control" t-model="c.code"/></td><td><input class="form-control" t-model="c.manager_name"/></td><td><input type="checkbox" t-model="c.active"/></td></tr>
+                    </tbody></table>
+                    <button class="btn btn-secondary me-2" t-on-click="addCenter">إضافة مجموعة</button><button class="btn btn-primary" t-on-click="saveConfig">حفظ</button>
+                </t>
+            </t>
             <t t-else="">
-                <div class="nk_dist_header"><i class="fa fa-pie-chart"/><div><h1>مراكز الربحية</h1><p>تقارير الربحية المباشرة</p></div></div>
-                <button type="button" class="btn btn-secondary mb-3" t-on-click="home">الرئيسية / الربحية</button>
-                <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error">تعذر تحميل المراكز.</p><p t-elif="!state.centers.length">لا توجد مراكز مصرح بها.</p>
-                <div t-else="" class="nk_dist_grid"><t t-foreach="state.centers" t-as="center" t-key="center.id"><div class="nk_dist_tile" aria-disabled="true"><i class="fa fa-pie-chart"/><h2 t-esc="center.code"/><p t-esc="center.manager_name"/><span class="nk_dist_pending">تقرير الربحية المباشرة - قيد التطوير</span></div></t></div>
+                <div class="nk_dist_header"><h1>الربحية المباشرة</h1></div>
+                <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
+                <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error">تعذر تحميل المراكز.</p>
+                <div t-else="" class="nk_profit_layout" dir="rtl">
+                    <aside><button t-att-class="'btn w-100 mb-2 '+(state.selected===0?'btn-primary':'btn-light')" t-on-click="()=>this.selectCenter(0)">الكل</button>
+                    <button t-foreach="state.centers" t-as="c" t-key="c.id" t-att-class="'btn w-100 mb-2 '+(state.selected===c.id?'btn-primary':'btn-light')" t-on-click="()=>this.selectCenter(c.id)"><strong t-esc="c.code"/><div t-esc="c.manager_name"/></button></aside>
+                    <section><div class="d-flex gap-2 flex-wrap mb-3"><label>من <input type="date" class="form-control" t-model="state.from"/></label><label>إلى <input type="date" class="form-control" t-model="state.to"/></label><button class="btn btn-primary align-self-end" t-on-click="loadResults">عرض النتائج</button></div>
+                    <p t-if="!state.centers.length">لا توجد مجموعات نشطة مصرح بها. راجع الإعدادات.</p>
+                    <p t-if="state.resultError" class="text-danger">تعذر احتساب النتائج ضمن صلاحيات المستخدم أو الفترة المحددة.</p>
+                    <t t-if="state.resultReady"><table class="table"><tbody>
+                    <tr><th>الإيرادات</th><td t-esc="fmt(revenue)"/></tr><tr><th>تكلفة مباشرة</th><td t-esc="fmt(-direct)"/></tr><tr class="table-light"><th>صافي الإيراد</th><td t-esc="fmt(revenue-direct)"/></tr><tr><th>مصاريف مباشرة</th><td t-esc="fmt(-expenses)"/></tr><tr class="table-light"><th>صافي الربحية المباشرة قبل التوزيع</th><td t-esc="fmt(revenue-direct-expenses)"/></tr>
+                    </tbody></table><h4>الحسابات المالية</h4><table class="table"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead><tbody><tr t-foreach="state.rows" t-as="r" t-key="r.code"><td t-esc="r.code"/><td t-esc="r.name"/><td t-esc="fmt(r.amount)"/></tr></tbody></table></t>
+                    </section>
+                </div>
             </t>
         </div>
     </t>

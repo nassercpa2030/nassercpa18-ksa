@@ -1,9 +1,9 @@
 {
     'name': 'التوزيع والربحية',
     'summary': 'Direct profitability dashboard',
-    'version': '18.0.1.1.3',
+    'version': '18.0.1.2.0',
     'category': 'Accounting/Accounting',
-    'depends': ['base', 'web', 'analytic'],
+    'depends': ['base', 'web', 'analytic', 'account'],
     'data': ['views/dashboard.xml'],
     'assets': {'web.assets_backend': [
         'nk_distribution/static/src/js/dashboard.js',

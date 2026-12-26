@@ -40,3 +40,8 @@
 
 .nk_dist_home .nk_dist_click { cursor: pointer; color: inherit; }
 .nk_dist_home .nk_dist_click:hover { border-color: #714b67; background: #f5edf5; }
+
+.nk_dist_home .nk_profit_layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,4fr); gap:20px; align-items:start; }
+.nk_dist_home .nk_profit_layout aside { position:sticky; top:0; background:#eee9ef; padding:12px; border-radius:12px; }
+.nk_dist_home .nk_profit_layout section { background:white; padding:20px; border-radius:12px; min-width:0; }
+@media(max-width:700px){.nk_dist_home .nk_profit_layout {grid-template-columns:1fr;} .nk_dist_home .nk_profit_layout aside{position:static;}}
