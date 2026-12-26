@@ -2,13 +2,14 @@
 <templates xml:space="preserve">
     <t t-name="nk_distribution.Dashboard">
         <div class="nk_dist_home" t-att-dir="direction">
-            <div class="nk_dist_header">
+            <t t-if="state.page === 'home'"><div class="nk_dist_header">
                 <i class="fa fa-pie-chart" aria-hidden="true"/>
                 <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
             </div>
             <div class="nk_dist_grid">
                 <t t-foreach="tiles" t-as="tile" t-key="tile.id">
-                    <div class="nk_dist_tile" aria-disabled="true">
+                    <button t-if="tile.id === 'profit'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openProfit"><i class="fa fa-pie-chart"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <div t-else="" class="nk_dist_tile" aria-disabled="true">
                         <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
                         <h2 t-esc="tile.title"/>
                         <p t-esc="tile.description"/>
@@ -16,7 +17,13 @@
                     </div>
                 </t>
             </div>
-            <p class="nk_dist_note">المرحلة الأولى: تأسيس الواجهة الرئيسية. لا توجد عمليات مالية مفعلة.</p>
+            <p class="nk_dist_note">المرحلة الثانية: اختيار مركز الربحية. لا توجد عمليات مالية مفعلة.</p></t>
+            <t t-else="">
+                <div class="nk_dist_header"><i class="fa fa-pie-chart"/><div><h1>مراكز الربحية</h1><p>تقارير الربحية المباشرة</p></div></div>
+                <button type="button" class="btn btn-secondary mb-3" t-on-click="home">الرئيسية / الربحية</button>
+                <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error">تعذر تحميل المراكز.</p><p t-elif="!state.centers.length">لا توجد مراكز مصرح بها.</p>
+                <div t-else="" class="nk_dist_grid"><t t-foreach="state.centers" t-as="center" t-key="center.id"><div class="nk_dist_tile" aria-disabled="true"><i class="fa fa-pie-chart"/><h2 t-esc="center.code"/><p t-esc="center.manager_name"/><span class="nk_dist_pending">تقرير الربحية المباشرة - قيد التطوير</span></div></t></div>
+            </t>
         </div>
     </t>
 </templates>

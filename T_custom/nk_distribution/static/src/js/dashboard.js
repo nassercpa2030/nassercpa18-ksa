@@ -1,10 +1,27 @@
 /** @odoo-module **/
-import { Component } from "@odoo/owl";
+import { Component, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { localization } from "@web/core/l10n/localization";
 
+import { useService } from "@web/core/utils/hooks";
+
 class DistributionDashboard extends Component {
     static template = "nk_distribution.Dashboard";
+    setup() {
+        this.orm = useService("orm");
+        this.state = useState({page: "home", centers: [], loading: false, error: false});
+    }
+    async openProfit() {
+        this.state.page = "profit";
+        this.state.loading = true;
+        this.state.error = false;
+        this.state.centers = [];
+        try {
+            this.state.centers = await this.orm.searchRead("nk.distribution.center", [], ["code", "manager_name"], {order: "code, id"});
+        } catch { this.state.error = true; }
+        finally { this.state.loading = false; }
+    }
+    home() { this.state.page = "home"; }
     get direction() { return localization.direction === "rtl" ? "rtl" : "ltr"; }
     get tiles() {
         return [

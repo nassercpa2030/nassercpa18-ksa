@@ -37,3 +37,6 @@
     .nk_dist_note { margin-top: 24px; color: #526074; }
     @media (max-width: 600px) { padding: 12px; }
 }
+
+.nk_dist_home .nk_dist_click { cursor: pointer; color: inherit; }
+.nk_dist_home .nk_dist_click:hover { border-color: #714b67; }
