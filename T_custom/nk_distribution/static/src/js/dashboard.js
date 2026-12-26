@@ -9,7 +9,8 @@ class DistributionDashboard extends Component {
     static template = "nk_distribution.Dashboard";
     setup() {
         this.orm = useService("orm");
-        this.state = useState({page:"home",centers:[],loading:false,error:false,selected:0,rows:[],config:[],plans:[],from:"",to:"",resultError:false,resultReady:false,account:null,insights:null,insightLoading:false,insightError:false,showInsights:true});
+        this.action = useService("action");
+        this.state = useState({page:"home",centers:[],loading:false,error:false,selected:0,rows:[],config:[],plans:[],from:"",to:"",resultError:false,resultReady:false,account:null,insights:null,insightLoading:false,insightError:false,showInsights:true,metric:"profit",month:null});
         this.request = 0;
         this.insightRequest = 0;
     }
@@ -59,7 +60,7 @@ class DistributionDashboard extends Component {
     }
     async loadInsights() {
         const request=++this.insightRequest;
-        this.state.insights=null; this.state.insightError=false;
+        this.state.insights=null; this.state.insightError=false; this.state.month=null;
         if(!this.state.resultReady || !this.state.from || !this.state.to)return;
         this.state.insightLoading=true;
         const selected=this.state.selected;
@@ -78,17 +79,35 @@ class DistributionDashboard extends Component {
     }
     get contextTitle(){return this.state.account?this.state.account.code+" · "+this.state.account.name:this.centerTitle;}
     get monthBars(){
-        const xs=this.state.insights?.months||[];
+        const key=this.state.account?"amount":this.state.metric;
+        const xs=(this.state.insights?.months||[]).map(x=>({...x,amount:x[key]||0})).filter(x=>Math.abs(x.amount)>=0.005);
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
-        return xs.map(x=>({...x,height:Math.max(4,Math.round(100*Math.abs(x.amount)/max))}));
+        return xs.map(x=>({...x,height:Math.abs(x.amount)/max*38}));
+    }
+    get selectedMonth(){return (this.state.insights?.months||[]).find(x=>x.period===this.state.month);}
+    setMetric(v){this.state.metric=v;this.state.month=null;}
+    compact(v){return Math.abs(v)>=1000?(v/1000).toLocaleString("en-US",{maximumFractionDigits:1})+"k":this.fmt(v);}
+    get distributionParts(){
+        const gross=this.state.insights?.distribution_gross||[];
+        const net=this.state.insights?.distributions||[];
+        const total=gross.reduce((s,x)=>s+x.amount,0);
+        return gross.filter(x=>x.amount>0).map(x=>({...x,net:net.find(n=>n.name===x.name)?.amount||0,pct:total?100*x.amount/total:0}));
+    }
+    get distributionGradient(){
+        const single=this.distributionParts.find(x=>x.name==="توزيع مفرد")?.pct||0;
+        return "conic-gradient(#79566f 0% "+single+"%, #b89a70 "+single+"% 100%)";
+    }
+    openEntries(){
+        const ids=this.state.insights?.move_ids||[];
+        if(ids.length)this.action.doAction({type:"ir.actions.act_window",name:"القيود المصدرية",res_model:"account.move",views:[[false,"list"],[false,"form"]],domain:[["id","in",ids]],target:"current"});
     }
     get partnerBars(){
-        const xs=this.state.insights?.partners||[];
+        const xs=(this.state.insights?.partners||[]).filter(x=>Math.abs(x.amount)>=0.005);
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
-        return xs.slice(0,6).map(x=>({...x,width:Math.max(3,Math.round(100*Math.abs(x.amount)/max))}));
+        return xs.slice(0,5).map(x=>({...x,width:Math.max(3,Math.round(100*Math.abs(x.amount)/max))}));
     }
     get accountBars(){
-        const xs=this.state.rows.filter(x=>x.code!=="61011001").sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)).slice(0,6);
+        const xs=this.state.rows.filter(x=>x.code!=="61011001" && Math.abs(x.amount)>=0.005).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)).slice(0,6);
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
         return xs.map(x=>({...x,width:Math.max(3,Math.round(100*Math.abs(x.amount)/max))}));
     }

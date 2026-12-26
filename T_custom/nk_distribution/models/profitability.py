@@ -57,9 +57,10 @@ class AnalyticPlan(models.Model):
             ids = set(accounts.ids)
         totals, monthly, partners, journals, distributions = {}, {}, {}, {}, {}
         moves = set()
+        gross = {}
         negative = 0
         if not general and not ids:
-            return {'rows': [], 'months': [], 'partners': [], 'journals': [], 'distributions': [], 'entries': 0, 'negative': 0}
+            return {'rows': [], 'months': [], 'partners': [], 'journals': [], 'distributions': [], 'entries': 0, 'negative': 0, 'move_ids': [], 'distribution_gross': []}
         lines = self.env['account.move.line'].search([
             ('company_id', '=', self.env.company.id),
             ('parent_state', '=', 'posted'),
@@ -96,13 +97,18 @@ class AnalyticPlan(models.Model):
             if account_code and code != account_code:
                 continue
             month = line.date.strftime('%Y-%m')
-            monthly[month] = monthly.get(month, 0.0) + amount
+            bucket = monthly.setdefault(month, dict(amount=0.0, revenue=0.0, cost=0.0, expenses=0.0, profit=0.0))
+            bucket['amount'] += amount
+            category = 'revenue' if code == '61011001' else ('cost' if code == '41031001' else 'expenses')
+            bucket[category] += amount
+            bucket['profit'] += amount if category == 'revenue' else -amount
             partner = line.partner_id.display_name if line.partner_id else 'بدون جهة اتصال'
             partners[partner] = partners.get(partner, 0.0) + amount
             journal = line.journal_id.display_name if line.journal_id else 'بدون دفتر'
             journals[journal] = journals.get(journal, 0.0) + amount
-            shape = 'بدون توزيع' if general else ('توزيع مركب' if len(allocation) > 1 or any(',' in str(k) for k in allocation) else 'توزيع مفرد')
+            shape = 'بدون توزيع' if general else ('توزيع مركب' if len(allocation) > 1 or any(',' in str(k) or float(v) != 100.0 for k, v in allocation.items()) else 'توزيع مفرد')
             distributions[shape] = distributions.get(shape, 0.0) + amount
+            gross[shape] = gross.get(shape, 0.0) + abs(amount)
             moves.add(line.move_id.id)
             if amount < 0:
                 negative += 1
@@ -112,11 +118,13 @@ class AnalyticPlan(models.Model):
         )[:8]
         return {
             'rows': sorted(totals.values(), key=lambda x: (x['code'], x['id'])),
-            'months': [{'period': k, 'amount': round(v, 2)} for k, v in sorted(monthly.items())],
+            'months': [{'period': k, **{a: round(b, 2) for a, b in v.items()}} for k, v in sorted(monthly.items())],
             'partners': ranked(partners),
             'journals': ranked(journals),
             'distributions': ranked(distributions),
             'entries': len(moves),
+            'move_ids': sorted(moves),
+            'distribution_gross': ranked(gross),
             'negative': negative,
         }
 

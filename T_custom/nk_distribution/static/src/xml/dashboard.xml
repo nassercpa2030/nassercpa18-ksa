@@ -30,10 +30,10 @@
                 </t>
             </t>
             <t t-else="">
-                <div class="nk_dist_header"><h1>الربحية المباشرة</h1></div>
+                <div class="nk_dist_header nk_profit_header"><h1>الربحية المباشرة</h1></div>
                 <button class="btn btn-secondary mb-3" t-on-click="home">الرئيسية</button>
                 <p t-if="state.loading">جار التحميل...</p><p t-elif="state.error" class="text-danger">تعذر تحميل المراكز.</p>
-                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" dir="rtl">
+                <div t-else="" t-att-class="'nk_profit_layout '+(!state.showInsights?'nk_insights_closed':'')" t-att-dir="direction">
                     <aside class="nk_profit_centers">
                         <button type="button" t-att-class="'nk_center_button '+(state.selected===0?'nk_selected':'')" t-on-click="() => this.selectCenter(0)">الكل</button>
                         <button t-foreach="state.centers" t-as="c" t-key="c.id" type="button" t-att-class="'nk_center_button '+(state.selected===c.id?'nk_selected':'')" t-on-click="() => this.selectCenter(c.id)"><strong t-esc="c.code"/><small t-esc="c.manager_name"/></button>
@@ -69,12 +69,20 @@
                             <div t-elif="state.insightError" class="nk_insight_card text-danger"><small>تعذر تحميل البطاقات التحليلية.</small></div>
                             <t t-elif="state.insights">
                                 <div class="nk_insight_card">
-                                    <h5 t-esc="state.account ? 'الحركة الشهرية للحساب' : 'تطور النشاط شهريًا'"/>
-                                    <t t-if="monthBars.length">
-                                        <div class="nk_month_chart"><div t-foreach="monthBars" t-as="m" t-key="m.period" t-att-title="m.period + ' · ' + fmt(m.amount)"><span t-att-class="'nk_month_bar '+(m.amount&lt;0?'nk_negative':'')" t-att-style="'height:'+m.height+'%'"/></div></div>
-                                        <div class="nk_month_labels"><small t-foreach="monthBars" t-as="m" t-key="m.period" t-esc="m.period.slice(5)"/></div>
-                                    </t>
-                                    <small t-else="">لا توجد حركات خلال الفترة المختارة.</small>
+                                    <h5 t-esc="state.account ? 'الحركة الشهرية للحساب' : 'الأداء الشهري'"/>
+<div t-if="!state.account" class="nk_metric_tabs">
+<button t-foreach="[['profit','الربحية'],['revenue','الإيرادات'],['cost','التكاليف'],['expenses','المصاريف']]" t-as="metric" t-key="metric[0]" t-att-class="'btn btn-sm '+(state.metric===metric[0]?'btn-primary':'btn-outline-secondary')" t-on-click="() => this.setMetric(metric[0])" t-esc="metric[1]"/>
+</div>
+<t t-if="monthBars.length">
+<div class="nk_month_scroll"><div class="nk_month_plot">
+<button t-foreach="monthBars" t-as="m" t-key="m.period" class="nk_month_item" t-att-title="m.period+' · '+fmt(m.amount)" t-on-click="() => this.state.month=m.period">
+<div class="nk_month_axis"><span t-att-class="'nk_plot_bar '+(m.amount&lt;0?'nk_negative':'')" t-att-style="'height:'+m.height+'%;'+(m.amount&lt;0?'top:50%':'bottom:50%')"/><span class="nk_plot_value" t-att-style="m.amount&lt;0?'top:'+(50+m.height)+'%':'bottom:'+(50+m.height)+'%'" t-esc="compact(m.amount)"/></div>
+<small t-esc="m.period"/>
+</button></div></div>
+<div t-if="selectedMonth" class="nk_month_detail"><strong t-esc="selectedMonth.period"/>
+<t t-if="state.account"><div t-esc="fmt(selectedMonth.amount)"/></t>
+<t t-else=""><div>الإيرادات: <span t-esc="fmt(selectedMonth.revenue)"/></div><div>التكاليف: <span t-esc="fmt(selectedMonth.cost)"/></div><div>المصاريف: <span t-esc="fmt(selectedMonth.expenses)"/></div><div>صافي الربحية: <strong t-esc="fmt(selectedMonth.profit)"/></div></t></div>
+</t><small t-else="">لا توجد قيم غير صفرية لهذا المؤشر.</small>
                                 </div>
                                 <div class="nk_insight_card">
                                     <h5 t-esc="state.account ? 'أهم الجهات المرتبطة بالحساب' : 'الحسابات الأعلى تأثيرًا'"/>
@@ -98,9 +106,13 @@
                                     <small t-if="!state.insights.journals.length">لا توجد دفاتر.</small>
                                 </div>
                                 <div class="nk_insight_card"><h5>مؤشرات رقابية</h5>
-                                    <div class="d-flex justify-content-between mb-2"><strong t-esc="state.insights.entries"/><small>عدد القيود المميزة</small></div>
+                                    <div class="d-flex justify-content-between mb-2"><button class="btn btn-link btn-sm p-0" t-on-click="openEntries" t-esc="state.insights.entries"/><small>عدد القيود المميزة</small></div>
                                     <div class="d-flex justify-content-between mb-2"><strong t-esc="state.insights.negative"/><small>حركات بأثر سالب</small></div>
-                                    <div t-foreach="state.insights.distributions" t-as="d" t-key="d.name" class="d-flex justify-content-between mb-2"><span t-esc="fmt(d.amount)"/><small t-esc="d.name"/></div>
+                                    <div t-if="state.account and state.selected !== 'general' and distributionParts.length">
+<h5>طبيعة التوزيع التحليلي</h5>
+<div class="nk_distribution_ring" t-att-style="'background:'+distributionGradient"><span>التوزيع</span></div>
+<div t-foreach="distributionParts" t-as="d" t-key="d.name" class="nk_distribution_item"><strong t-esc="d.name"/><span t-esc="d.pct.toFixed(2)+'%'"/><small>الصافي: <span t-esc="fmt(d.net)"/></small><small>إجمالي الحركة المطلقة: <span t-esc="fmt(d.amount)"/></small></div>
+<small>النسب على مجموع القيم المطلقة للحركات.</small></div>
                                     <p class="nk_insight_caption mb-0">«عام» للحركات بدون أي توزيع تحليلي فقط، ولا يشمل مراكز التوزيع غير المباشر.</p>
                                 </div>
                             </t>
