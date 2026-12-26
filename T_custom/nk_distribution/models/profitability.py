@@ -60,15 +60,25 @@ class AnalyticPlan(models.Model):
         allowed = set(accounts.mapped('plan_id').ids)
         return sorted([x for x in config if x['active'] and x['id'] in allowed], key=lambda x: x['code'])
 
-    def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None, detail_account_id=None):
+    @api.model
+    def nk_cost_centers(self):
+        key = 'nk_distribution.cost_centers.%s' % self.env.company.id
+        config = json.loads(self.env['ir.config_parameter'].sudo().get_param(key, '[]'))
+        plans = self.search([('id', 'in', [int(x['id']) for x in config if x['active']])])
+        names = {p.id: p.name for p in plans}
+        return sorted([{**x, 'name': names[x['id']]} for x in config if x['active'] and x['id'] in names], key=lambda x: (int(x['code']) if x['code'].isdigit() else float('inf'), x['code']))
+
+    def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None, detail_account_id=None, cost_mode=False):
         start, end = fields.Date.to_date(date_from), fields.Date.to_date(date_to)
         if not start or not end or start > end:
             raise ValidationError('Invalid date range.')
         general = center_id == 'general'
+        if cost_mode and general:
+            raise AccessError('Center not available.')
         if general:
             ids = set()
         else:
-            allowed = {int(x['id']) for x in self.nk_profit_centers()}
+            allowed = {int(x['id']) for x in (self.nk_cost_centers() if cost_mode else self.nk_profit_centers())}
             try:
                 center = int(center_id)
             except (TypeError, ValueError):
@@ -95,6 +105,8 @@ class AnalyticPlan(models.Model):
             '|', ('account_id.code', '=', '61011001'),
             ('account_id.code', '=like', '410%'),
         ])
+        if cost_mode:
+            lines = lines.filtered(lambda l: l.account_id.code.startswith('410'))
         if detail_account_id:
             lines = lines.filtered(lambda l: l.account_id.id == detail_account_id)
         for line in lines:
@@ -203,3 +215,20 @@ class AnalyticPlan(models.Model):
             raise AccessError('Account not available.')
         result = self._nk_profit_collect(center_id, date_from, date_to, detail_account_id=account.id)
         return result.get('details', [])
+
+    @api.model
+    def nk_cost_results(self, center_id, date_from, date_to):
+        return self._nk_profit_collect(center_id, date_from, date_to, cost_mode=True)['rows']
+
+    @api.model
+    def nk_cost_insights(self, center_id, date_from, date_to, account_code=None):
+        if account_code and not account_code.startswith('410'):
+            raise ValidationError('Unsupported account code.')
+        return self._nk_profit_collect(center_id, date_from, date_to, account_code, cost_mode=True)
+
+    @api.model
+    def nk_cost_details(self, center_id, date_from, date_to, account_id):
+        account = self.env['account.account'].search([('id', '=', int(account_id))], limit=1)
+        if not account or not account.code.startswith('410'):
+            raise AccessError('Account not available.')
+        return self._nk_profit_collect(center_id, date_from, date_to, detail_account_id=account.id, cost_mode=True).get('details', [])

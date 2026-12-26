@@ -22,10 +22,14 @@ class DistributionDashboard extends Component {
             onMounted(() => { for (const [selector, top] of snapshot.scroll) { const el = this.root.el?.querySelector(selector); if (el) el.scrollTop = top; } });
         }
     }
-    async openProfit() {
+    get isCost(){return this.state.reportKind==="cost";}
+    async openCost(){return this.openProfit("cost");}
+    async openProfit(kind="profit") {
+        this.request++; this.insightRequest++;
+        this.state.reportKind=kind==="cost"?"cost":"profit"; this.state.metric="profit";
         this.state.page="profit"; this.state.loading=true; this.state.error=false;
         this.state.selected=0; this.state.account=null; this.state.insights=null; this.state.rows=[]; this.state.resultReady=false; this.state.expanded={};
-        try { this.state.centers=await this.orm.call("account.analytic.plan","nk_profit_centers",[]); }
+        try { this.state.centers=await this.orm.call("account.analytic.plan",this.isCost?"nk_cost_centers":"nk_profit_centers",[]); }
         catch { this.state.error=true; }
         finally { this.state.loading=false; }
     }
@@ -64,7 +68,7 @@ class DistributionDashboard extends Component {
         const request=this.request;
         const entry=this.state.expanded[row.id];
         try {
-            const rows=await this.orm.call("account.analytic.plan","nk_profit_details",[this.state.selected,this.loadedFrom,this.loadedTo,row.id]);
+            const rows=await this.orm.call("account.analytic.plan",this.isCost?"nk_cost_details":"nk_profit_details",[this.state.selected,this.loadedFrom,this.loadedTo,row.id]);
             if(request===this.request && this.state.expanded[row.id]===entry) {entry.rows=rows;entry.loading=false;}
         } catch {if(request===this.request && this.state.expanded[row.id]===entry){entry.error=true;entry.loading=false;}}
     }
@@ -97,7 +101,7 @@ class DistributionDashboard extends Component {
         }
         const selected=this.state.selected, from=this.state.from, to=this.state.to;
         try {
-            const rows=await this.orm.call("account.analytic.plan","nk_profit_results",[selected,from,to]);
+            const rows=await this.orm.call("account.analytic.plan",this.isCost?"nk_cost_results":"nk_profit_results",[selected,from,to]);
             if(request===this.request){this.loadedFrom=from;this.loadedTo=to;this.state.rows=rows;this.state.resultReady=true;this.loadInsights();}
         } catch { if(request===this.request)this.state.resultError=true; }
     }
@@ -109,20 +113,20 @@ class DistributionDashboard extends Component {
         const selected=this.state.selected;
         const code=this.state.account ? this.state.account.code : null;
         try {
-            const data=await this.orm.call("account.analytic.plan","nk_profit_insights",[selected,this.loadedFrom,this.loadedTo,code]);
+            const data=await this.orm.call("account.analytic.plan",this.isCost?"nk_cost_insights":"nk_profit_insights",[selected,this.loadedFrom,this.loadedTo,code]);
             if(request===this.insightRequest)this.state.insights=data;
         }catch{if(request===this.insightRequest)this.state.insightError=true;}
         finally{if(request===this.insightRequest)this.state.insightLoading=false;}
     }
     get centerTitle(){
         if(this.state.selected==="general")return "عام · بدون توزيع تحليلي";
-        if(this.state.selected===0)return "جميع مراكز الربحية";
+        if(this.state.selected===0)return this.isCost?"جميع مراكز التكلفة":"جميع مراكز الربحية";
         const center=this.state.centers.find(x=>x.id===this.state.selected);
-        return center ? center.code+" · "+(center.manager_name||"مركز الربحية") : "مركز الربحية";
+        return center ? center.code+" · "+(this.isCost?center.name:(center.manager_name||"مركز الربحية")) : (this.isCost?"مركز التكلفة":"مركز الربحية");
     }
     get contextTitle(){return this.state.account?this.state.account.code+" · "+this.state.account.name:this.centerTitle;}
     get monthBars(){
-        const key=this.state.account?"amount":this.state.metric;
+        const key=(this.state.account||this.isCost)?"amount":this.state.metric;
         const xs=this.monthSeries.map(x=>({...x,amount:x[key]||0}));
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
         return xs.map(x=>({...x,height:Math.abs(x.amount)/max*38}));
@@ -169,6 +173,7 @@ class DistributionDashboard extends Component {
         const max=Math.max(1,...xs.map(x=>Math.abs(x.amount)));
         return xs.map(x=>({...x,width:Math.max(3,Math.round(100*Math.abs(x.amount)/max))}));
     }
+    get totalCost(){return this.state.rows.reduce((s,x)=>s+x.amount,0);}
     get revenue(){return this.state.rows.filter(x=>x.code==="61011001").reduce((s,x)=>s+x.amount,0);}
     get direct(){return this.state.rows.filter(x=>x.code==="41031001").reduce((s,x)=>s+x.amount,0);}
     get expenses(){return this.state.rows.filter(x=>x.code.startsWith("410") && x.code!=="41031001").reduce((s,x)=>s+x.amount,0);}
@@ -178,6 +183,7 @@ class DistributionDashboard extends Component {
     get tiles() {
         return [
             {id: "profit", title: "الربحية", description: "تقارير مراكز الربحية والتكاليف المباشرة", icon: "fa-pie-chart"},
+            {id: "cost", title: "مراكز التكلفة", description: "تحليل تكاليف المراكز قبل التوزيع", icon: "fa-sitemap"},
             {id: "operations", title: "عمليات التوزيع", description: "إدارة عمليات التوزيع", icon: "fa-calculator"},
             {id: "reports", title: "التقارير", description: "التقارير والمقارنات", icon: "fa-bar-chart"},
             {id: "bases", title: "أسس التوزيع", description: "إدارة أسس التحميل", icon: "fa-percent"},
