@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="nk_distribution.Dashboard">
+        <div class="nk_dist_home" t-att-dir="direction">
+            <div class="nk_dist_header">
+                <i class="fa fa-pie-chart" aria-hidden="true"/>
+                <div><h1>التوزيع والربحية</h1><p>إدارة الربحية والتوزيع التحليلي</p></div>
+            </div>
+            <div class="nk_dist_grid">
+                <t t-foreach="tiles" t-as="tile" t-key="tile.id">
+                    <div class="nk_dist_tile" aria-disabled="true">
+                        <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
+                        <h2 t-esc="tile.title"/>
+                        <p t-esc="tile.description"/>
+                        <span class="nk_dist_pending">قيد التطوير</span>
+                    </div>
+                </t>
+            </div>
+            <p class="nk_dist_note">المرحلة الأولى: تأسيس الواجهة الرئيسية. لا توجد عمليات مالية مفعلة.</p>
+        </div>
+    </t>
+</templates>
