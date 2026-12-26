@@ -8,7 +8,7 @@
         display: flex;
         align-items: center;
         gap: 20px;
-        background: #714b67;
+        background: #68435f;
         color: white;
         padding: 28px;
         border-radius: 14px;
@@ -23,8 +23,8 @@
         gap: 20px;
     }
     .nk_dist_tile {
-        background: white;
-        border: 1px solid #e0e3e8;
+        background: #fdfbfe;
+        border: 1px solid #ded5df;
         border-radius: 14px;
         padding: 28px 18px;
         text-align: center;
@@ -39,4 +39,4 @@
 }
 
 .nk_dist_home .nk_dist_click { cursor: pointer; color: inherit; }
-.nk_dist_home .nk_dist_click:hover { border-color: #714b67; }
+.nk_dist_home .nk_dist_click:hover { border-color: #714b67; background: #f5edf5; }
