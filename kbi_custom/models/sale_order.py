@@ -1330,7 +1330,7 @@ class SaleOrder2 ( models.Model ) :
     # unpaid_total = fields.Float(compute='_compute_payment_count')
     # paid_percent = fields.Float(compute='_compute_payment_count')
     project_budget = fields.Float ( string='Project Budget' , copy=False )
-    amount_due = fields.Float ( string='Amount Due' , compute="_compute_amount_due" )
+    # amount_due = fields.Float ( string='Amount Due' , compute="_compute_amount_due" )
     # project_name = fields.Char ( string='Project Name' )
     # project_code = fields.Char ( string='Project Code' )
     # invoice_count=fields.Integer(string="",store=True,readonly=False)
