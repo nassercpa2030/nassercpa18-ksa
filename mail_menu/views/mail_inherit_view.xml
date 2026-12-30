@@ -1,0 +1,22 @@
+<odoo>
+    <data>
+        <record id="mail_view_mail_inherited_form" model="ir.ui.view">
+            <field name="name">mail.mail.form.inherit</field>
+            <field name="model">mail.mail</field>
+            <field name="inherit_id" ref="mail.view_mail_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='body']" position="after">
+                    <page string="Body Content" name="body">
+                        <group>
+                            <field name="body_content_bool"/>
+                        </group>
+                        <field name="body_content_html" invisible="not body_content_bool"/>
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='recipient_ids']" position="before">
+                    <field name="all_user_bool" widget="boolean_toggle"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
