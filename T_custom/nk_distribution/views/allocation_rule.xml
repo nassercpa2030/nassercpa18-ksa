@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="access_nk_allocation_rule_admin" model="ir.model.access">
+    <field name="name">allocation rule admin</field><field name="model_id" ref="model_nk_allocation_rule"/><field name="group_id" ref="base.group_system"/>
+    <field name="perm_read" eval="True"/><field name="perm_write" eval="True"/><field name="perm_create" eval="True"/><field name="perm_unlink" eval="False"/>
+  </record>
+  <record id="rule_allocation_rule_company" model="ir.rule">
+    <field name="name">Allocation rule company</field><field name="model_id" ref="model_nk_allocation_rule"/><field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="view_allocation_rule_list" model="ir.ui.view">
+    <field name="name">nk.allocation.rule.list</field><field name="model">nk.allocation.rule</field>
+    <field name="arch" type="xml"><list><field name="sequence"/><field name="name"/><field name="cost_plan_id"/><field name="basis_id"/><field name="percentage"/><field name="date_start"/><field name="date_end"/><field name="active"/></list></field>
+  </record>
+  <record id="view_allocation_rule_form" model="ir.ui.view">
+    <field name="name">nk.allocation.rule.form</field><field name="model">nk.allocation.rule</field>
+    <field name="arch" type="xml">
+      <form><sheet>
+        <div class="alert alert-info">تعريف قاعدة التوزيع فقط. لا يتم إنشاء قيود أو احتساب مبالغ في هذه المرحلة.</div>
+        <group><group string="مصدر التكلفة"><field name="name"/><field name="company_id"/><field name="active"/><field name="allowed_cost_ids" invisible="1"/><field name="allowed_profit_ids" invisible="1"/><field name="cost_plan_id" domain="[('id','in',allowed_cost_ids)]" options="{'no_create':True,'no_open':True}"/><field name="basis_id" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create':True}"/><field name="account_mode"/><field name="account_ids" widget="many2many_tags" invisible="account_mode != 'selected'" required="account_mode == 'selected'" domain="[('company_ids','in',[company_id])]" options="{'no_create':True}"/></group>
+        <group string="ضوابط التوزيع"><field name="percentage"/><field name="frequency"/><field name="date_start"/><field name="date_end"/><field name="sequence"/><field name="allow_negative"/></group></group>
+        <group string="المراكز المستفيدة"><field name="recipient_mode"/><field name="recipient_ids" widget="many2many_tags" invisible="recipient_mode != 'selected'" domain="[('id','in',allowed_profit_ids)]" options="{'no_create':True}"/><field name="excluded_ids" widget="many2many_tags" domain="[('id','in',allowed_profit_ids)]" options="{'no_create':True}"/><field name="effective_recipient_ids" widget="many2many_tags" readonly="1"/></group>
+        <group><field name="notes"/></group>
+      </sheet></form>
+    </field>
+  </record>
+  <record id="action_allocation_rule" model="ir.actions.act_window"><field name="name">قواعد التوزيع</field><field name="res_model">nk.allocation.rule</field><field name="view_mode">list,form</field></record>
+</odoo>

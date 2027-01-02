@@ -10,6 +10,9 @@
                 <t t-foreach="tiles" t-as="tile" t-key="tile.id">
                     <button t-if="tile.id === 'profit'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openProfit"><i class="fa fa-pie-chart"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
                     <button t-elif="tile.id === 'cost'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openCost"><i class="fa fa-sitemap"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <button t-elif="tile.id === 'operations'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openOperations"><i class="fa fa-calculator"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <button t-elif="tile.id === 'rules'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openRules"><i class="fa fa-sliders"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
+                    <button t-elif="tile.id === 'bases'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openBases"><i class="fa fa-sliders"/><h2 t-esc="tile.title"/><p t-esc="tile.description"/></button>
                     <button t-elif="tile.id === 'settings'" type="button" class="nk_dist_tile nk_dist_click" t-on-click="openSettings"><i class="fa fa-cog"/><h2>الإعدادات</h2><p>إدارة مراكز الربحية والتكلفة</p></button><div t-else="" class="nk_dist_tile" aria-disabled="true">
                         <i t-att-class="'fa ' + tile.icon" aria-hidden="true"/>
                         <h2 t-esc="tile.title"/>

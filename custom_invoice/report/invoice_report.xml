@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="paperformat_invoice" model="report.paperformat">
+    <field name="name">Custom Invoice A4</field>
+    <field name="format">A4</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">32</field>
+    <field name="margin_bottom">24</field>
+    <field name="margin_left">7</field>
+    <field name="margin_right">7</field>
+    <field name="header_spacing">26</field>
+    <field name="dpi">96</field>
+  </record>
+  <record id="action_report_custom_invoice" model="ir.actions.report">
+    <field name="name">Custom Invoice / فاتورة</field>
+    <field name="model">account.move</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">custom_invoice.report_invoice</field>
+    <field name="report_file">custom_invoice.report_invoice</field>
+    <field name="print_report_name">'Invoice - %s' % (object.name or '').replace('/', '-')</field>
+    <field name="binding_model_id" ref="account.model_account_move"/>
+    <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_invoice"/>
+  </record>
+
+  <template id="report_invoice_document">
+<t t-set="company" t-value="o.company_id"/>
+<div class="header" style="width:100%;font-family:'Times New Roman','Liberation Serif',Amiri,serif;color:#3F4A5A;">
+  <table style="width:100%;border-collapse:collapse;border-bottom:2px solid #CDB57A;">
+    <tr>
+      <td style="width:28%;vertical-align:middle;text-align:left;padding:2px 0 7px 0;">
+        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+             style="max-width:170px;max-height:66px;width:auto;height:auto;object-fit:contain;display:inline-block;"/>
+      </td>
+      <td style="width:72%;vertical-align:middle;text-align:right;padding:2px 0 7px 8px;" dir="rtl">
+        <div style="font-size:19px;font-weight:bold;color:#282b2f;">
+          <span t-field="company.name"/>
+        </div>
+        <div style="font-size:10px;line-height:1.5;color:#596575;">
+          <span t-if="company.partner_id.street" t-field="company.partner_id.street"/>
+          <span t-if="company.partner_id.city"> - <span t-field="company.partner_id.city"/></span>
+          <span t-if="company.phone"> | <span t-field="company.phone"/></span>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+<div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
+<div class="page" style="width:100%;font-family:'Times New Roman','Liberation Serif',Amiri,serif;font-size:13px;line-height:1.6;color:#3F4A5A;">
+<div dir="rtl" style="text-align:center;margin-bottom:12px;"><div style="font-size:24px;font-weight:bold;color:#282b2f;"><t t-if="o.move_type == 'out_refund'">إشعار دائن | Credit Note</t><t t-else="">فاتورة ضريبية | Tax Invoice</t></div><div style="color:#9A8347;" t-field="o.name"/></div>
+<table dir="ltr" style="width:100%;"><tr>
+<td style="width:48%;vertical-align:top;"><div dir="rtl" style="text-align:right;border-top:2px solid #CDB57A;padding-top:6px;"><div style="color:#9A8347;">العميل | Bill To</div>
+<strong style="font-size:15px;" t-field="o.partner_id.name"/><br/><span t-field="o.partner_id.street"/> <span t-field="o.partner_id.city"/><br/>الهاتف: <span t-field="o.partner_id.phone"/><br/>
+الرقم الضريبي: <span t-field="o.partner_id.vat"/><br/>السجل التجاري: <span t-out="o.partner_id.company_registry if 'company_registry' in o.partner_id._fields else ''"/><br/>الرقم الموحد: <span t-out="o.partner_id.number_700 if 'number_700' in o.partner_id._fields else ''"/></div></td><td style="width:4%;"/>
+<td style="width:48%;vertical-align:top;"><div dir="rtl" style="text-align:right;border-top:2px solid #CDB57A;padding-top:6px;"><div style="color:#9A8347;">المورد | From</div>
+<strong style="font-size:15px;" t-field="company.partner_id.name"/><br/><span t-field="company.partner_id.street"/> <span t-field="company.partner_id.city"/><br/>الهاتف: <span t-field="company.partner_id.phone"/><br/>
+الرقم الضريبي: <span t-field="company.partner_id.vat"/><br/>السجل التجاري: <span t-out="company.company_registry"/><br/>الرقم الموحد: <span t-out="company.partner_id.number_700 if 'number_700' in company.partner_id._fields else ''"/></div></td></tr></table>
+<table dir="ltr" style="width:100%;margin-top:12px;background:#F6F7F9;"><tr>
+<td style="width:38%;text-align:center;background:#F3ECDA;padding:8px;"><div dir="rtl">المبلغ المستحق | Amount Due</div><div style="font-size:22px;font-weight:bold;" t-field="o.amount_residual"/></td>
+<td style="padding:6px 14px;"><table style="width:100%;"><tr><td style="text-align:left;">Date</td><td style="text-align:center;"><span t-field="o.invoice_date"/></td><td dir="rtl" style="text-align:right;">تاريخ الفاتورة</td></tr><tr><td style="text-align:left;">Due Date</td><td style="text-align:center;"><span t-field="o.invoice_date_due"/></td><td dir="rtl" style="text-align:right;">تاريخ الاستحقاق</td></tr><tr><td style="text-align:left;">Source</td><td style="text-align:center;"><span t-field="o.invoice_origin"/></td><td dir="rtl" style="text-align:right;">المصدر</td></tr></table></td></tr></table>
+<table dir="ltr" style="width:100%;border-collapse:collapse;text-align:center;margin-top:10px;">
+<thead><tr><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:14%;"><span dir="rtl">الإجمالي</span><br/>Total</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:13%;"><span dir="rtl">قيمة الضريبة</span><br/>VAT</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:8%;"><span dir="rtl">الضريبة</span><br/>VAT %</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:13%;"><span dir="rtl">قبل الضريبة</span><br/>Subtotal</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:12%;"><span dir="rtl">سعر الوحدة</span><br/>Unit Price</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:9%;"><span dir="rtl">الكمية</span><br/>Qty</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:26%;"><span dir="rtl">الوصف</span><br/>Description</th><th style="border:1px solid #E3E6EA;padding:6px;background:#282b2f;color:#E5D3A1;width:5%;"><span dir="rtl">م</span><br/>#</th></tr></thead><tbody><t t-set="n" t-value="0"/>
+<t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
+<tr t-if="line.display_type == 'product'" style="page-break-inside:avoid;"><t t-set="n" t-value="n + 1"/><td style="border:1px solid #E3E6EA;padding:6px;"><span t-field="line.price_total"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><span t-out="line.price_total - line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><t t-out="', '.join(str(t.amount) + '%' for t in line.tax_ids)"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><span t-field="line.price_subtotal"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><span t-field="line.price_unit"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><span t-field="line.quantity"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><span t-field="line.name"/></td><td style="border:1px solid #E3E6EA;padding:6px;"><t t-out="n"/></td></tr>
+<tr t-elif="line.display_type in ('line_section', 'line_note')"><td colspan="8" style="border:1px solid #E3E6EA;padding:6px;text-align:right;"><strong t-field="line.name"/></td></tr>
+</t></tbody></table>
+<table dir="ltr" style="width:100%;margin-top:14px;page-break-inside:avoid;"><tr>
+<td style="width:56%;vertical-align:top;"><table style="width:100%;border-collapse:collapse;"><tr style=""><td style="padding:6px;text-align:left;">Subtotal</td><td style="padding:6px;text-align:center;"><span t-field="o.amount_untaxed"/></td><td dir="rtl" style="padding:6px;text-align:right;">الإجمالي قبل الضريبة</td></tr><tr style=""><td style="padding:6px;text-align:left;">VAT</td><td style="padding:6px;text-align:center;"><span t-field="o.amount_tax"/></td><td dir="rtl" style="padding:6px;text-align:right;">الضريبة</td></tr><tr style="background:#282b2f;color:#E5D3A1;font-weight:bold;font-size:15px;"><td style="padding:6px;text-align:left;">Total</td><td style="padding:6px;text-align:center;"><span t-field="o.amount_total"/></td><td dir="rtl" style="padding:6px;text-align:right;">المجموع الكلي</td></tr></table>
+<div dir="rtl" style="text-align:right;margin-top:6px;">المبلغ كتابةً: <span t-out="o.currency_id.amount_to_text(o.amount_total)"/></div></td>
+<td style="text-align:right;vertical-align:top;"><t t-set="qr" t-value="o.custom_qr_str"/><img t-if="qr" style="width:95px;height:95px;border:1px solid #CDB57A;padding:4px;" t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=200&amp;height=200' % quote_plus(qr)"/></td></tr></table>
+<div t-if="o.narration" t-field="o.narration"/>
+<div style="text-align:center;margin-top:20px;border-top:1px solid #CDB57A;border-bottom:1px solid #CDB57A;padding:8px;page-break-inside:avoid;"><div dir="rtl" style="font-size:16px;font-weight:bold;">عميلنا العزيز، شكراً لثقتكم بنا</div><div style="font-style:italic;">Thank you for your business.</div></div>
+</div></div>
+<div class="footer" style="width:100%;font-family:'Times New Roman','Liberation Serif',Amiri,serif;font-size:9.5px;color:#3F4A5A;">
+  <div style="border-top:2px solid #CDB57A;padding-top:5px;">
+    <table dir="ltr" style="width:100%;border-collapse:collapse;">
+      <tr>
+        <td style="width:34%;text-align:left;vertical-align:middle;">
+          <strong>VAT NO:</strong>
+          <span t-esc="company.vat or '-'"/>
+        </td>
+        <td style="width:32%;text-align:center;vertical-align:middle;">
+          <strong>700 NO:</strong>
+          <span t-esc="company.partner_id.number_700 if 'number_700' in company.partner_id._fields and company.partner_id.number_700 else '-'"/>
+        </td>
+        <td style="width:34%;text-align:right;vertical-align:middle;">
+          <span t-if="company.phone" t-field="company.phone"/>
+          <span t-if="company.email"> | <span t-field="company.email"/></span>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="3" style="text-align:center;padding-top:4px;color:#697586;">
+          <span t-if="company.website" t-field="company.website"/>
+          <span t-if="company.website"> | </span>
+          <span class="page"/> / <span class="topage"/>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+</template>
+
+<template id="report_invoice">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="custom_invoice.report_invoice_document" t-lang="o.partner_id.lang"/>
+      </t>
+    </t>
+  </template>
+</odoo>

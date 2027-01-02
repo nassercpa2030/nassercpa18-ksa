@@ -264,3 +264,30 @@
 .nk_dist_home.nk_profit_screen .nk_distribution_breakdown {display:block;flex:1;min-width:140px;}
 .nk_dist_home.nk_profit_screen .nk_distribution_item {grid-template-columns:minmax(0,1fr) auto;gap:4px;margin:8px 0;}
 .nk_dist_home.nk_profit_screen .nk_distribution_item > span,.nk_dist_home.nk_profit_screen .nk_distribution_item small span {direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;}
+
+/* Keep the custom light dashboard internally consistent under Odoo dark assets. */
+.nk_dist_home {
+    color-scheme: light;
+    color: #253044;
+    .nk_profit_results, .nk_insight_card, .nk_results_sticky { color: #253044; background-color: #fff; }
+    .text-muted, .text-secondary { color: #526074 !important; }
+    .form-control, .form-select { color: #253044; background-color: #fff; border-color: #aab2bf; }
+    .btn-outline-secondary { color: #526074; border-color: #8993a2; }
+    .btn-outline-secondary:hover { color: #253044; background-color: #e9edf2; }
+    .table {
+        --bs-table-color: #253044;
+        --bs-table-bg: #fff;
+        --bs-table-border-color: #dce1e7;
+        --bs-table-striped-bg: #f6f7f9;
+        --bs-table-striped-color: #253044;
+        --bs-table-hover-bg: #eff5fa;
+        --bs-table-hover-color: #253044;
+        color: #253044;
+        th, td { color: #253044; border-color: #dce1e7; background-color: #fff; box-shadow: none; }
+        .table-active > *, .table-secondary > *, .table-light > * { background-color: #e8edf3; color: #253044; }
+        a { color: #176b72; }
+    }
+    .nk_account_row:hover td { background-color: #eff5fa; }
+    .nk_account_row.nk_account_active td { background-color: #e2edf5; }
+    .nk_dist_header, .nk_center_button.nk_selected { color: #fff; }
+}

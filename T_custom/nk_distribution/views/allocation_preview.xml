@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<record id="access_nk_allocation_preview" model="ir.model.access"><field name="name">access_nk_allocation_preview</field><field name="model_id" ref="model_nk_allocation_preview"/><field name="group_id" ref="base.group_system"/><field name="perm_read" eval="True"/><field name="perm_write" eval="True"/><field name="perm_create" eval="True"/><field name="perm_unlink" eval="True"/></record>
+<record id="access_nk_allocation_preview_line" model="ir.model.access"><field name="name">access_nk_allocation_preview_line</field><field name="model_id" ref="model_nk_allocation_preview_line"/><field name="group_id" ref="base.group_system"/><field name="perm_read" eval="True"/><field name="perm_write" eval="True"/><field name="perm_create" eval="True"/><field name="perm_unlink" eval="True"/></record>
+<record id="view_allocation_preview_form" model="ir.ui.view"><field name="name">nk.allocation.preview.form</field><field name="model">nk.allocation.preview</field><field name="arch" type="xml">
+<form string="معاينة التوزيع"><sheet><div class="alert alert-info">معاينة مؤقتة فقط — الوزن الثابت أو الأوزان المحاسبية — لا قيود مالية ولا اعتماد نهائي.</div>
+<group><group><field name="company_id" string="الشركة"/><field name="month"/><field name="month_to"/><field name="rule_id" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create':True}"/></group><group><field name="currency_id" invisible="1"/><field name="source_total"/><field name="target_total"/><field name="allocated_total"/><field name="remaining"/><field name="difference"/></group></group>
+<button name="action_preview" type="object" string="معاينة الاحتساب" class="oe_highlight"/>
+<field name="result_note" nolabel="1"/>
+<notebook><page string="مصفوفة المراكز"><field name="center_matrix" nolabel="1" readonly="1"/></page><page string="حسب الحساب المالي"><field name="account_matrix" nolabel="1" readonly="1"/></page><page string="حسب القاعدة"><field name="rule_matrix" nolabel="1" readonly="1"/></page><page string="التفاصيل"><field name="line_ids" nolabel="1"><list create="0" edit="0" delete="0"><field name="period"/><field name="rule_id"/><field name="account_id"/><field name="recipient_id"/><field name="weight"/><field name="ratio"/><field name="currency_id" column_invisible="1"/><field name="amount" sum="الإجمالي"/></list></field></page></notebook>
+</sheet></form></field></record>
+<record id="action_allocation_preview" model="ir.actions.act_window"><field name="name">معاينة عمليات التوزيع</field><field name="res_model">nk.allocation.preview</field><field name="view_mode">form</field><field name="target">current</field></record>
+</odoo>

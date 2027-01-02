@@ -68,6 +68,18 @@ class AnalyticPlan(models.Model):
         names = {p.id: p.name for p in plans}
         return sorted([{**x, 'name': names[x['id']]} for x in config if x['active'] and x['id'] in names], key=lambda x: (int(x['code']) if x['code'].isdigit() else float('inf'), x['code']))
 
+    @api.model
+    def _nk_analytic_ratio(self, allocation, ids):
+        ratio = 0.0
+        for key, percent in (allocation or {}).items():
+            try:
+                analytical_ids = {int(x.strip()) for x in str(key).split(',')}
+                if ids.intersection(analytical_ids):
+                    ratio += float(percent) / 100.0
+            except (ValueError, TypeError):
+                continue
+        return ratio
+
     def _nk_profit_collect(self, center_id, date_from, date_to, account_code=None, detail_account_id=None, cost_mode=False):
         start, end = fields.Date.to_date(date_from), fields.Date.to_date(date_to)
         if not start or not end or start > end:
@@ -118,14 +130,7 @@ class AnalyticPlan(models.Model):
                     continue
                 ratio = 1.0
             else:
-                ratio = 0.0
-                for key, percent in allocation.items():
-                    try:
-                        analytical_ids = {int(x.strip()) for x in str(key).split(',')}
-                        if ids.intersection(analytical_ids):
-                            ratio += float(percent) / 100.0
-                    except (ValueError, TypeError):
-                        continue
+                ratio = self._nk_analytic_ratio(allocation, ids)
                 if not ratio:
                     continue
             account = line.account_id

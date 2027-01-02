@@ -33,6 +33,9 @@ class DistributionDashboard extends Component {
         catch { this.state.error=true; }
         finally { this.state.loading=false; }
     }
+    openOperations() { return this.action.doAction("nk_distribution.action_allocation_preview"); }
+    openRules() { return this.action.doAction("nk_distribution.action_allocation_rule"); }
+    openBases() { return this.action.doAction("nk_distribution.action_allocation_basis"); }
     openSettings() { this.state.page="settingsMenu"; }
     async openCenterSettings(kind) { 
         this.state.configError=""; this.state.saved=false; this.state.configKind=kind; this.state.config=[]; this.state.plans=[];
