@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_repo_admin,ai.repo.admin,model_ai_repo,base.group_system,1,1,1,1
+access_ai_chat_admin,ai.chat.admin,model_ai_chat,base.group_system,1,1,1,1
+access_ai_chat_message_admin,ai.chat.message.admin,model_ai_chat_message,base.group_system,1,1,1,1

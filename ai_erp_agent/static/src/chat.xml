@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_erp_agent.Chat">
+        <div class="o_action d-flex flex-row h-100" dir="rtl">
+            <aside class="border-start p-2 overflow-auto" style="width: 240px">
+                <button class="btn btn-primary w-100 mb-2" t-on-click="newChat" t-att-disabled="state.busy">محادثة جديدة</button>
+                <button class="btn btn-secondary w-100 mb-2" t-on-click="openRepos">ربط Repo</button>
+                <t t-foreach="state.chats" t-as="chat" t-key="chat.id">
+                    <button class="btn btn-link d-block w-100 text-end text-truncate"
+                            t-att-class="{ 'fw-bold': chat.id === state.chatId }"
+                            t-att-disabled="state.busy"
+                            t-on-click="() => this.openChat(chat)" t-esc="chat.name"/>
+                </t>
+            </aside>
+            <main class="d-flex flex-column flex-grow-1 p-3" style="min-width: 0">
+                <select class="form-select mb-2" t-model="state.repoId" t-att-disabled="state.chatId or state.busy">
+                    <t t-foreach="state.repos" t-as="repo" t-key="repo.id">
+                        <option t-att-value="repo.id" t-att-selected="repo.id == state.repoId" t-esc="repo.name"/>
+                    </t>
+                </select>
+                <div class="flex-grow-1 overflow-auto">
+                    <div t-if="!state.repos.length" class="alert alert-info">ابدأ بزرار "ربط Repo".</div>
+                    <t t-foreach="state.messages" t-as="msg" t-key="msg.id">
+                        <div class="p-2 mb-2 rounded" dir="auto" style="white-space: pre-wrap"
+                             t-att-class="msg.role === 'user' ? 'bg-primary-subtle' : 'bg-light'">
+                            <t t-esc="msg.content"/>
+                            <small t-if="msg.model" class="d-block text-muted" t-esc="msg.model"/>
+                        </div>
+                    </t>
+                    <div t-if="state.busy" class="text-muted">بيفكر...</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <textarea class="form-control" rows="2" t-model="state.draft" placeholder="اكتب أمرك هنا"/>
+                    <button class="btn btn-primary" t-on-click="send" t-att-disabled="state.busy">إرسال</button>
+                </div>
+            </main>
+        </div>
+    </t>
+</templates>
