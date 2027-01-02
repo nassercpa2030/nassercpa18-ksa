@@ -1,7 +1,7 @@
 import ast
-import io
 import os
 import re
+import tempfile
 import zipfile
 
 import requests
@@ -10,7 +10,6 @@ from cryptography.fernet import Fernet, InvalidToken
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-MAX_ZIP = 100 * 1024 * 1024
 MAX_FILE = 2 * 1024 * 1024
 URL_RE = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/tree/([^?#]+?))?/?$")
 
@@ -79,24 +78,27 @@ class AiRepo(models.Model):
             headers["Authorization"] = "Bearer %s" % self._decrypt(self.token_enc)
         api_url = "https://api.github.com/repos/%s/%s/zipball/%s" % (
             owner, repo, url_branch or self.branch or "main")
-        data = io.BytesIO()
+        limit_mb = int(self.env["ir.config_parameter"].sudo().get_param(
+            "ai_erp_agent.max_zip_mb", 1024))
+        data = tempfile.TemporaryFile()  # on disk, deleted when closed
         try:
             with requests.get(api_url, headers=headers, stream=True, timeout=60) as res:
                 if res.status_code != 200:
                     raise UserError(
                         "GitHub رجّع %s. راجع اللينك والـbranch وصلاحية الـtoken." % res.status_code)
-                for chunk in res.iter_content(65536):
+                for chunk in res.iter_content(1024 * 1024):
                     data.write(chunk)
-                    if data.tell() > MAX_ZIP:
-                        raise UserError("المستودع أكبر من 100MB.")
+                    if data.tell() > limit_mb * 1024 * 1024:
+                        raise UserError("المستودع أكبر من %sMB." % limit_mb)
         except requests.RequestException:
             raise UserError("تعذر الاتصال بـGitHub.")
-        return zipfile.ZipFile(data)
+        data.seek(0)
+        return data
 
     def action_analyze(self):
         self.ensure_one()
         modules, libs, reqs, found, errors = {}, set(), set(), [], []
-        with self._download() as archive:
+        with self._download() as data, zipfile.ZipFile(data) as archive:
             for info in archive.infolist():
                 path = info.filename.split("/", 1)[-1]
                 base = os.path.basename(path)

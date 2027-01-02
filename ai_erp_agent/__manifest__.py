@@ -1,6 +1,6 @@
 {
     "name": "AI ERP Agent",
-    "version": "18.0.2.0.0",
+    "version": "18.0.2.0.1",
     "summary": "Read-only GitHub repository analysis with an AI assistant",
     "depends": ["web"],
     "external_dependencies": {"python": ["requests", "cryptography"]},
